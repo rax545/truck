@@ -1,9 +1,11 @@
 /* ============================================================
    বান্দরবান এক্সপ্রেস — POLICE CHASE + SPEED CAMERA
-   At night (or with a wanted level) a police pickup hunts
-   you down with flashing lightbar and siren. Speed cameras
-   on the hill road fine you for breaking 78 km/h and raise
-   your wanted stars. Escape by breaking away or finish first.
+   At night (or with a wanted level >= 1, e.g. after a speed
+   camera fine) a liveried police pickup — white body, navy band,
+   "পুলিশ" door/tailgate stencils, red/blue lightbar — hunts you
+   down with flashing lightbar and siren. Speed cameras are placed
+   proportionally along the route (20% / 45% / 70% of FINISH_Z).
+   Escape by breaking away or finish first.
    ============================================================ */
 (function () {
   'use strict';
@@ -25,8 +27,11 @@
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
   var LIMIT_KMH = 78;
-  var CAM_Z = [210, 430, 610];
   var FINE = 150;
+  function getCamZs() {
+    var F = (B && B.FINISH_Z) || 720;
+    return [Math.round(F * 0.20), Math.round(F * 0.45), Math.round(F * 0.70)];
+  }
 
   var wanted = 0;                 // 0..3 stars
   var cleanT = 0;                 // time since last violation
@@ -86,7 +91,7 @@
     var poleMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.6, metalness: 0.5 });
     var boxMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.5, metalness: 0.3 });
     var lensMat = new THREE.MeshBasicMaterial({ color: 0x1e3a8a });
-    CAM_Z.forEach(function (z, idx) {
+    getCamZs().forEach(function (z, idx) {
       var side = idx % 2 === 0 ? 1 : -1;
       var x = B.roadCenterX(z) + side * (B.ROAD_HALF_WIDTH + 1.6);
       var y = B.terrainHeight(x, z);
@@ -122,8 +127,9 @@
   function checkCameras() {
     var t = B.truck;
     var kmh = Math.abs(t.speed) * 3.6;
-    for (var i = 0; i < CAM_Z.length; i++) {
-      var z = CAM_Z[i];
+    var camZs = getCamZs();
+    for (var i = 0; i < camZs.length; i++) {
+      var z = camZs[i];
       if (prevZ < z && t.pos.z >= z && B.state === 'playing' && !B.freeMode) {
         if (kmh > LIMIT_KMH) {
           camFlash();
@@ -140,12 +146,104 @@
   }
 
   // ---------- police vehicle ----------
+  function textPanel(w, h, pxPerUnit, draw) {
+    var c = document.createElement('canvas');
+    c.width = Math.max(4, Math.round(w * pxPerUnit));
+    c.height = Math.max(4, Math.round(h * pxPerUnit));
+    var ctx = c.getContext('2d');
+    if (ctx) draw(ctx, c.width, c.height);
+    var tex = new THREE.CanvasTexture(c);
+    tex.anisotropy = 4;
+    tex.colorSpace = (THREE.SRGBColorSpace !== undefined) ? THREE.SRGBColorSpace : undefined;
+    var mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.55, metalness: 0.05, transparent: true });
+    return new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+  }
+  function paintDoorSide(ctx, W, H) {
+    // white base
+    ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, W, H);
+    // navy band across the middle
+    ctx.fillStyle = '#0f2a43'; ctx.fillRect(0, H * 0.34, W, H * 0.40);
+    // gold pinstripes
+    ctx.fillStyle = '#d4af37'; ctx.fillRect(0, H * 0.315, W, H * 0.035); ctx.fillRect(0, H * 0.735, W, H * 0.035);
+    // star badge
+    ctx.fillStyle = '#d4af37';
+    var sx = W * 0.135, sy = H * 0.54, r = H * 0.155;
+    ctx.beginPath();
+    for (var i = 0; i < 5; i++) {
+      var a = -Math.PI / 2 + (i * Math.PI * 2) / 5, a2 = a + Math.PI / 5;
+      ctx.lineTo(sx + Math.cos(a) * r, sy + Math.sin(a) * r);
+      ctx.lineTo(sx + Math.cos(a2) * r * 0.45, sy + Math.sin(a2) * r * 0.45);
+    }
+    ctx.closePath(); ctx.fill();
+    // Bengali + Latin stencils
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '800 ' + Math.round(H * 0.30) + 'px "Hind Siliguri", sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('পুলিশ', W * 0.48, H * 0.475);
+    ctx.font = '800 ' + Math.round(H * 0.155) + 'px sans-serif';
+    ctx.fillStyle = '#dbe4ee';
+    ctx.fillText('P O L I C E', W * 0.48, H * 0.665);
+    // small unit line above the band
+    ctx.font = '700 ' + Math.round(H * 0.11) + 'px "Hind Siliguri", sans-serif';
+    ctx.fillStyle = '#12395b';
+    ctx.fillText('বান্দরবান হাইওয়ে পুলিশ', W * 0.5, H * 0.155);
+  }
+  function paintTailgate(ctx, W, H) {
+    ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#0f2a43'; ctx.fillRect(0, H * 0.08, W, H * 0.84);
+    ctx.fillStyle = '#d4af37'; ctx.fillRect(0, H * 0.06, W, H * 0.05); ctx.fillRect(0, H * 0.89, W, H * 0.05);
+    ctx.fillStyle = '#d4af37';
+    ctx.font = '800 ' + Math.round(H * 0.52) + 'px "Hind Siliguri", sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('পুলিশ', W * 0.44, H * 0.52);
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '800 ' + Math.round(H * 0.30) + 'px sans-serif';
+    ctx.fillText('★', W * 0.13, H * 0.52);
+    ctx.fillText('★', W * 0.75, H * 0.52);
+  }
   function buildPolice() {
-    var g = window.BBXVehicles ? window.BBXVehicles.build(0x111827) : null;
-    if (!g) return null;
-    // white door band hint: thin white box around middle
-    var band = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.34, 5.2), new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.5 }));
-    band.position.set(0, 0.95, -0.1); g.add(band);
+    var g = new THREE.Group();
+    var white = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.42, metalness: 0.08 });
+    var navy = new THREE.MeshStandardMaterial({ color: 0x0f2a43, roughness: 0.5, metalness: 0.12 });
+    var darkGlass = new THREE.MeshStandardMaterial({ color: 0x111c26, roughness: 0.15, metalness: 0.65 });
+    var bumper = new THREE.MeshStandardMaterial({ color: 0x1c1c1e, roughness: 0.6, metalness: 0.3 });
+    var chassis = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.5, 4.9), navy);
+    chassis.position.set(0, 0.62, 0); g.add(chassis);
+    var body = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.55, 4.7), white);
+    body.position.set(0, 1.02, 0); g.add(body);
+    var hood = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.3, 1.05), white);
+    hood.position.set(0, 1.12, 1.85); g.add(hood);
+    var cab = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.58, 2.05), white);
+    cab.position.set(0, 1.55, -0.25); g.add(cab);
+    var windshield = new THREE.Mesh(new THREE.BoxGeometry(1.58, 0.4, 0.06), darkGlass);
+    windshield.position.set(0, 1.6, 0.79); windshield.rotation.x = 0.22; g.add(windshield);
+    var rearGlass = new THREE.Mesh(new THREE.BoxGeometry(1.58, 0.36, 0.06), darkGlass);
+    rearGlass.position.set(0, 1.58, -1.28); g.add(rearGlass);
+    var bed = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.16, 1.15), navy);
+    bed.position.set(0, 1.34, -1.62); g.add(bed);
+    [[-0.92], [0.92]].forEach(function ([sx]) {
+      var doorMat = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.6, 1.7), white);
+      doorMat.position.set(sx, 1.04, 0.28); g.add(doorMat);
+    });
+    var fB = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.22, 0.18), bumper); fB.position.set(0, 0.72, 2.48); g.add(fB);
+    var rB = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.22, 0.18), bumper); rB.position.set(0, 0.72, -2.48); g.add(rB);
+    // wheels (dark, slightly larger than livery truck)
+    var wheelGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.3, 14);
+    wheelGeo.rotateZ(Math.PI / 2);
+    var wheelMat = new THREE.MeshStandardMaterial({ color: 0x17171a, roughness: 0.85 });
+    var hubMat = new THREE.MeshStandardMaterial({ color: 0x9ca3af, roughness: 0.35, metalness: 0.7 });
+    [[-0.86, 1.55], [0.86, 1.55], [-0.86, -1.5], [0.86, -1.5]].forEach(function ([wx, wz]) {
+      var w = new THREE.Mesh(wheelGeo, wheelMat); w.position.set(wx, 0.42, wz); g.add(w);
+      var hub = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.32, 10).rotateZ(Math.PI / 2), hubMat);
+      hub.position.set(wx, 0.42, wz); g.add(hub);
+    });
+    // livery decals — doors (both sides) + tailgate (faces the pursued truck)
+    var sideL = textPanel(3.4, 0.68, 190, paintDoorSide);
+    sideL.position.set(0.935, 1.04, 0.1); sideL.rotation.y = Math.PI / 2; g.add(sideL);
+    var sideR = textPanel(3.4, 0.68, 190, paintDoorSide);
+    sideR.position.set(-0.935, 1.04, 0.1); sideR.rotation.y = -Math.PI / 2; g.add(sideR);
+    var tail = textPanel(1.58, 0.55, 190, paintTailgate);
+    tail.position.set(0, 1.03, -2.4); tail.rotation.y = Math.PI; g.add(tail);
     // lightbar
     var bar = new THREE.Group();
     var barBase = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.1, 0.34), new THREE.MeshStandardMaterial({ color: 0x0b0b0f, roughness: 0.5 }));
@@ -155,7 +253,14 @@
     var red = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), redM); red.position.set(-0.32, 0.1, 0);
     var blue = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), blueM); blue.position.set(0.32, 0.1, 0);
     bar.add(red); bar.add(blue);
-    var glowTex = window.BBXVehicles.makeGlowTexture();
+    var glowTex = (window.BBXVehicles && window.BBXVehicles.makeGlowTexture) ? window.BBXVehicles.makeGlowTexture() : (function () {
+      var c = document.createElement('canvas'); c.width = c.height = 64;
+      var ctx = c.getContext('2d');
+      var gr = ctx.createRadialGradient(32, 32, 2, 32, 32, 30);
+      gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.4, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = gr; ctx.fillRect(0, 0, 64, 64);
+      return new THREE.CanvasTexture(c);
+    })();
     function glow(x, color) {
       var m = new THREE.SpriteMaterial({ map: glowTex, color: color, transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending });
       var s = new THREE.Sprite(m); s.position.set(x, 0.12, 0); s.scale.setScalar(1.5); bar.add(s);
@@ -309,7 +414,7 @@
       }
     } else speedOverT = Math.max(0, speedOverT - dt * 2);
 
-    var shouldChase = !B.freeMode && (night || wanted >= 2) && Math.abs(t.speed) > 5;
+    var shouldChase = !B.freeMode && (night || wanted >= 1) && Math.abs(t.speed) > 6;
     if (!police || !police.g.visible) {
       if (shouldChase && cooldown <= 0 && t.pos.z > 40) spawnPolice();
     } else {

@@ -215,13 +215,13 @@
             <div class="text-xs font-bold">নীলগিরি</div>
             <div class="text-[10px] text-stone-300">উঁচু চড়াই</div>
           </button>
-          <button data-route="thanchi" class="route-btn p-2 rounded-xl border-2 border-white/15 bg-white/5 hover:bg-white/10 text-left cursor-pointer">
-            <div class="text-xs font-bold">থানচি</div>
-            <div class="text-[10px] text-stone-300">ঘন কাদা</div>
+          <button data-route="thanchi" class="route-btn danger-route p-2 rounded-xl border-2 border-white/15 bg-white/5 hover:bg-white/10 text-left cursor-pointer">
+            <div class="text-xs font-bold">থানচি <span class="text-red-400">⚠</span></div>
+            <div class="text-[10px] text-red-300">⚠ ঘন কাদা · বিপজ্জনক পাহাড়ি রাস্তা</div>
           </button>
-          <button data-route="sangu" class="route-btn p-2 rounded-xl border-2 border-white/15 bg-white/5 hover:bg-white/10 text-left cursor-pointer">
-            <div class="text-xs font-bold">সাঙ্গু ভ্যালি</div>
-            <div class="text-[10px] text-stone-300">নদী, পাথর ও খাড়া বাঁক · ফ্রি রাইড</div>
+          <button data-route="sangu" class="route-btn danger-route p-2 rounded-xl border-2 border-white/15 bg-white/5 hover:bg-white/10 text-left cursor-pointer">
+            <div class="text-xs font-bold">সাঙ্গু ভ্যালি <span class="text-red-400">⚠</span></div>
+            <div class="text-[10px] text-red-300">⚠ নদী পাথর খাড়া বাঁক · বিপজ্জনক</div>
           </button>
           <button data-route="srimangal" class="route-btn p-2 rounded-xl border-2 border-white/15 bg-white/5 hover:bg-white/10 text-left cursor-pointer">
             <div class="text-xs font-bold">শ্রীমঙ্গল</div>
@@ -236,6 +236,7 @@
             <div class="text-[10px] text-stone-300">সমুদ্র সৈকত · নারিকেল বন</div>
           </button>
         </div>
+        <button id="route-danger-toggle" type="button" class="w-full py-1.5 rounded-xl border border-red-400/40 bg-red-400/10 hover:bg-red-400/20 text-red-300 text-[10px] font-bold cursor-pointer transition-colors">⚠ বিপজ্জনক পাহাড়ি রুট লুকাও</button>
         <button id="btn-open-map" type="button" class="w-full py-1.5 rounded-xl border border-amber-400/40 bg-amber-400/10 hover:bg-amber-400/20 text-amber-200 text-[11px] font-bold cursor-pointer transition-colors">🗺 সম্পূর্ণ রুট মানচিত্র দেখো</button>
       </div>
 
@@ -312,6 +313,7 @@
         <button id="btn-route-next" type="button" class="text-white/90 hover:text-amber-300 text-2xl sm:text-3xl font-bold cursor-pointer px-1" style="text-shadow: 0 2px 8px rgba(0,0,0,0.85);">›</button>
       </div>
       <div id="menu-route-km" class="text-xs font-bold text-stone-200 tracking-wider mb-1 pr-1" style="text-shadow: 0 2px 6px rgba(0,0,0,0.85);">২.৪০ কিমি</div>
+      <div id="menu-route-hazard" class="hidden text-[10px] font-black text-red-400 tracking-wider mb-1 pr-1" style="text-shadow: 0 2px 6px rgba(0,0,0,0.9);">⚠ বিপজ্জনক পাহাড়ি রাস্তা</div>
       <div class="mt-3 bg-black/30 rounded-xl p-2.5 border border-white/10">
         <div class="text-[11px] font-bold text-amber-200 mb-1.5">🎚 গ্রাফিক্স মান</div>
         <div class="grid grid-cols-3 gap-1.5">
@@ -499,10 +501,31 @@
         <path d="M26,12 C64,52 46,92 84,124 C116,152 128,176 152,204 C176,232 226,244 262,300" fill="none" stroke="#a5d8ef" stroke-width="2.4" opacity="0.75" stroke-linecap="round" stroke-dasharray="6 9"/>
         <text x="112" y="146" font-size="8.5" fill="#1d4e63" font-family="'Hind Siliguri',sans-serif" transform="rotate(38 112 146)">সাঙ্গু নদী</text>
         <!-- hill clusters (পর্বতশ্রেণি) -->
-        <path d="M28,108 L48,74 L68,108 Z M52,116 L74,80 L96,116 Z M96,120 L114,88 L132,120 Z" fill="#a08d5e" stroke="#4f4023" stroke-width="1.1" opacity="0.9"/>
-        <path d="M40,84 L48,74 L56,84 Z M66,92 L74,80 L82,92 Z" fill="#d8cd9a" opacity="0.8"/>
-        <path d="M196,66 L214,38 L232,66 Z M220,74 L240,44 L260,74 Z" fill="#a08d5e" stroke="#4f4023" stroke-width="1.1" opacity="0.9"/>
-        <path d="M207,50 L214,38 L221,50 Z" fill="#d8cd9a" opacity="0.8"/>
+        <!-- পাহাড়ের পেছনের রেঞ্জ -->
+        <path d="M14,124 L44,66 L74,124 Z M58,130 L96,58 L134,130 Z M180,88 L206,30 L232,88 Z M232,92 L262,44 L292,92 Z" fill="#b6a378" stroke="#4f4023" stroke-width="1.15" opacity="0.85" stroke-linejoin="round"/>
+        <!-- সামনের শৃঙ্গ -->
+        <path d="M28,112 L48,72 L68,112 Z M82,118 L110,60 L138,118 Z M196,70 L216,34 L238,70 Z M238,74 L262,40 L288,74 Z" fill="#a08d5e" stroke="#4f4023" stroke-width="1.3" opacity="0.95" stroke-linejoin="round"/>
+        <!-- তুষারশৃঙ্গ -->
+        <path d="M41,80 L48,72 L55,80 Z M104,71 L110,61 L117,71 Z M209,42.5 L216,34 L223,42.5 Z M255,48.5 L262,40 L269,48.5 Z" fill="#fdfaf0" stroke="#8a7a55" stroke-width="0.7" opacity="0.98"/>
+        <!-- শৈলশিরা হ্যাচ (হ্যান্ড-ড্রাও) -->
+        <path d="M44,86 L48,110 M106,79 L110,112 M213,50 L216,66 M258,56 L262,72" stroke="#5b4a28" stroke-width="0.75" opacity="0.65" stroke-linecap="round"/>
+        <!-- পাহাড়ের পাদদেশ: লাগোয়া চূড়া -->
+        <path d="M22,138 L34,116 L46,138 Z" fill="#8f7c52" stroke="#4f4023" stroke-width="1" opacity="0.9" stroke-linejoin="round"/>
+        <path d="M30,124 L34,116 L38,124 Z" fill="#fdfaf0" opacity="0.9"/>
+        <!-- থানচি-সাইড শৈলশিরা -->
+        <path d="M16,176 L36,150 L56,176 Z" fill="#9c8a5c" stroke="#4f4023" stroke-width="1.05" opacity="0.85" stroke-linejoin="round"/>
+        <path d="M29,158 L36,150 L43,158 Z" fill="#fdfaf0" opacity="0.85"/>
+        <!-- সেতু (নদীর উপরের আর্চ) -->
+        <g stroke="#fdf6e0" stroke-width="3.4" fill="none" stroke-linecap="round">
+          <path d="M132,196 Q140,185 148,196"/>
+          <path d="M234,256 Q243,245 252,256"/>
+        </g>
+        <g stroke="#7c5a34" stroke-width="1.5" fill="none" stroke-linecap="round">
+          <path d="M132,196 Q140,185 148,196"/>
+          <path d="M134.5,196 V199 M145.5,196 V199"/>
+          <path d="M234,256 Q243,245 252,256"/>
+          <path d="M236.5,256 V259 M249.5,256 V259"/>
+        </g>
         <!-- trees -->
         <path d="M150,96 l4,-11 l4,11 Z M158,102 l3.4,-9 l3.4,9 Z M96,196 l4,-11 l4,11 Z M104,202 l3.4,-9 l3.4,9 Z" fill="#40603a" opacity="0.9"/>
         <!-- dashed route connecting all seven -->
@@ -534,14 +557,14 @@
           <circle class="core" cx="58" cy="152" r="7.2" fill="#fdf3d0" stroke="#5b4636" stroke-width="1.8"/>
           <text x="58" y="155" font-size="8.5" text-anchor="middle" fill="#3d2b16" font-weight="800">৩</text>
           <text x="58" y="138" font-size="9" text-anchor="middle" fill="#3d2b16" font-family="'Hind Siliguri',sans-serif" font-weight="700">থানচি</text>
-          <text x="58" y="169" font-size="6.4" text-anchor="middle" fill="#7a5a34">●●●● সাইদুর</text>
+          <text x="58" y="169" font-size="6.8" text-anchor="middle" fill="#b91c1c" font-weight="800">●●●● সাইদুর ⚠</text>
         </g>
         <g data-map-route="sangu" class="map-node" style="cursor:pointer">
           <circle cx="188" cy="164" r="12.5" fill="transparent"/>
           <circle class="core" cx="188" cy="164" r="7.2" fill="#fdf3d0" stroke="#5b4636" stroke-width="1.8"/>
           <text x="188" y="167" font-size="8.5" text-anchor="middle" fill="#3d2b16" font-weight="800">৪</text>
           <text x="188" y="150" font-size="9" text-anchor="middle" fill="#3d2b16" font-family="'Hind Siliguri',sans-serif" font-weight="700">সাঙ্গু ভ্যালি</text>
-          <text x="188" y="181" font-size="6.4" text-anchor="middle" fill="#7a5a34">●●●● সাইদুর</text>
+          <text x="188" y="181" font-size="6.8" text-anchor="middle" fill="#b91c1c" font-weight="800">●●●● সাইদুর ⚠</text>
         </g>
         <g data-map-route="srimangal" class="map-node" style="cursor:pointer">
           <circle cx="104" cy="218" r="12.5" fill="transparent"/>
@@ -569,6 +592,11 @@
       <div class="px-3.5 py-2 flex items-center justify-between" style="border-top:1.5px solid rgba(124,90,52,.5)">
         <span class="text-[8.5px] text-[#5b4636] font-semibold">মানচিত্রে ক্লিক — রুট সিলেক্ট হবে</span>
         <span class="text-[8.5px] text-[#8a6a3f] font-bold">নম্বর = কঠিনতা/ক্রম</span>
+      </div>
+      <div class="px-3.5 pb-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[7.6px] text-[#5b4636]" style="border-top:1px dashed rgba(124,90,52,.45); padding-top:6px">
+        <span><b>কঠিনতা:</b> ● সহজ · ●● মাঝারি · ●●● কঠিন · ●●●● সাইদুর</span>
+        <span class="font-bold" style="color:#b91c1c">⚠ বিপজ্জনক পাহাড়ি রাস্তা: থানচি · সাঙ্গু ভ্যালি</span>
+        <span><b>⌒</b> সেতু (সাঙ্গু নদী পার) · <b>⚑</b> চেকপয়েন্ট প্রতি ৫০০ মি · <b>🏁</b> ফিনিশ</span>
       </div>
     </div>
   </div>
@@ -2961,8 +2989,8 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
     const ROUTE_META = {
       nilachal: { name: 'নীলাচল' },
       nilgiri:  { name: 'নীলগিরি' },
-      thanchi:  { name: 'থানচি' },
-      sangu:    { name: 'সাঙ্গু ভ্যালি' },
+      thanchi:  { name: 'থানচি', danger: true },
+      sangu:    { name: 'সাঙ্গু ভ্যালি', danger: true },
       srimangal: { name: 'শ্রীমঙ্গল' },
       haor:     { name: 'হাওর পাড়' },
       coxs:     { name: 'কক্সবাজার' }
@@ -2978,6 +3006,8 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       if (rn) rn.textContent = m.name;
       if (rt) rt.textContent = toBn(len) + ' মি';
       if (rkm) rkm.textContent = toBnFixed(len / 1000, 2) + ' কিমি';
+      const hz = document.getElementById('menu-route-hazard');
+      if (hz) hz.classList.toggle('hidden', !m.danger);
     };
     const openMenuTab = (tab) => {
       const dr = document.getElementById('menu-drawer');
@@ -3017,6 +3047,13 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
     document.getElementById('btn-route-next').addEventListener('click', () => cycleRoute(1));
     document.querySelectorAll('.route-btn').forEach((b) => {
       b.addEventListener('click', () => { updateRouteCarousel(b.dataset.route); renderRouteBest(b.dataset.route); });
+    });
+    let dangerFilterOn = false;
+    const dangerToggle = document.getElementById('route-danger-toggle');
+    if (dangerToggle) dangerToggle.addEventListener('click', () => {
+      dangerFilterOn = !dangerFilterOn;
+      document.querySelectorAll('.route-btn.danger-route').forEach((b) => { b.style.display = dangerFilterOn ? 'none' : ''; });
+      dangerToggle.textContent = dangerFilterOn ? '⚠ বিপজ্জনক পাহাড়ি রুট দেখাও' : '⚠ বিপজ্জনক পাহাড়ি রুট লুকাও';
     });
     updateRouteCarousel(routeKey); renderRouteBest();
     // === Route map overlay (হাত আঁকা বান্দরবান মানচিত্র) ===
