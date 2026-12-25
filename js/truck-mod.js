@@ -329,6 +329,12 @@
     uiT = 0;
     var el = document.getElementById('odo-total');
     if (el) el.innerHTML = '🛣 ওডো ' + fmtKm(odo.total, 1) + ' কিমি<br>ট্রিপ ' + fmtKm(tripKm, 2) + ' কিমি';
+    var vs = document.getElementById('veh-status');
+    if (vs) {
+      var t = (B.tireLvl != null) ? B.tireLvl : 100;
+      var heat = (B.engineHeat != null) ? B.engineHeat : 0;
+      vs.textContent = '🛞 টায়ার ' + toBn(t) + '% • 🔥 ইঞ্জিন ' + (B.limpMode ? 'লিম্প মোড!' : toBn(heat) + '° ' ) + (t < 35 ? '• ⚠️ পাম্পে ফুলিয়ে নাও' : '');
+    }
   }
 
   /* ============ অ্যান্টেনা পতাকা ঢেউ ============ */
