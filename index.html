@@ -48,6 +48,13 @@
       100% { opacity: 0; transform: translateY(-8px) scale(0.95); }
     }
     .toast-anim { animation: fadeToast 1.8s ease forwards; }
+    .tmod-chip { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:6px 2px 5px; border-radius:10px; border:1.5px solid rgba(255,255,255,.14); background:rgba(255,255,255,.06); color:#e7e5e4; font-size:9px; font-weight:700; line-height:1.15; cursor:pointer; transition:all .15s; text-align:center; }
+    .tmod-chip .tmod-ic { font-size:15px; line-height:1; }
+    .tmod-chip:hover { border-color:rgba(252,211,77,.5); background:rgba(252,211,77,.08); }
+    .horn-chip { padding:3px 8px; border-radius:8px; border:1.5px solid rgba(255,255,255,.14); background:rgba(255,255,255,.06); color:#e7e5e4; font-size:9px; font-weight:700; cursor:pointer; transition:all .15s; }
+    .horn-chip:hover { border-color:rgba(252,211,77,.5); }
+    .horn-chip.on { border-color:#fbbf24; background:rgba(251,191,36,.18); color:#fde68a; }
+    .tmod-chip.on { border-color:#fbbf24; background:rgba(251,191,36,.18); color:#fde68a; box-shadow:0 0 12px rgba(251,191,36,.25) inset, 0 0 10px rgba(251,191,36,.15); }
     html, body, canvas { touch-action: none; overscroll-behavior: none; -webkit-touch-callout: none; -webkit-user-select: none; }
     #hud { padding-left: max(10px, env(safe-area-inset-left)) !important; padding-right: max(10px, env(safe-area-inset-right)) !important; padding-top: max(10px, env(safe-area-inset-top)) !important; padding-bottom: max(10px, env(safe-area-inset-bottom)) !important; }
     #menu-overlay > div { margin-left: max(0px, env(safe-area-inset-left)); }
@@ -278,6 +285,19 @@
             <span id="upg-coins" class="text-[11px] font-bold text-amber-300 tabular-nums">🪙 ০</span>
           </div>
           <div id="upg-list" class="space-y-1.5 max-h-44 overflow-y-auto"></div>
+        </div>
+        <div class="pt-2 border-t border-white/10">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-[11px] font-bold text-amber-200">🚛 ট্রাক মডস</span>
+            <span id="odo-total" class="text-[8px] text-stone-400 tabular-nums text-right leading-tight">🛣 ওডো ০ কিমি<br>ট্রিপ ০ কিমি</span>
+          </div>
+          <div id="tmod-list" class="grid grid-cols-3 gap-1 max-h-44 overflow-y-auto pr-0.5"></div>
+          <div class="text-[8px] text-stone-500 mt-1">এক ক্লিকে লাগানো/সরানো যায় • পছন্দ সেভ থাকে</div>
+          <div class="flex items-center justify-between gap-2 mt-1.5">
+            <span class="text-[10px] font-bold text-stone-300">📯 হর্ন</span>
+            <div id="horn-pick" class="flex gap-1"></div>
+          </div>
+          <div class="text-[8px] text-stone-500 mt-0.5">G = 🚨 হ্যাজার্ড বাতি (চারদিকের সিগন্যাল ব্লিংক) • H = হর্ন</div>
         </div>
       </div>
 
@@ -3105,7 +3125,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       if (e.code === 'KeyC' && gameState === 'playing') { camMode = (camMode + 1) % 4; toast(['চেজ ভিউ', 'ব্যাক / ব্যানার ভিউ', 'সাইড ভিউ', 'ড্রাইভার ভিউ (ককপিট)'][camMode]); }
       if (e.code === 'KeyM' && gameState === 'playing') toggleRadio();
       if ((e.code === 'KeyP' || e.code === 'Escape') && (gameState === 'playing' || gameState === 'paused')) togglePause();
-      if (e.code === 'KeyH') playHorn();
+      if (e.code === 'KeyH') { if (window.__bbxHorn) window.__bbxHorn(); else playHorn(); }
       if (e.code === 'KeyL') { headlightsOn = !headlightsOn; toast(headlightsOn ? '💡 হেডলাইট চালু' : 'হেডলাইট বন্ধ'); }
       if (e.code === 'KeyR' && gameState === 'playing') resetTruck(Math.max(0, truck.pos.z - 2));
     });
@@ -4325,6 +4345,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
   <script src="js/chase.js"></script>
   <script src="js/drift-career.js"></script>
   <script src="js/garage-visual.js"></script>
+  <script src="js/truck-mod.js"></script>
   <script src="js/ghost.js"></script>
   <script src="js/pwa.js"></script>
   <script src="js/phase-a.js"></script>
