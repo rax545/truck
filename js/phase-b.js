@@ -9,6 +9,8 @@
    ৪. সিএনজি/অটো (স্থানীয় যান) — ধীর, রঙিন, সাহসিক চোরা-চোখ;
       পিছু থেকে গেলে পাশে সরে যায়।
    ৫. রেস চলাকালীন প্রতিদ্বন্দ্বীর "রেডিও ট্যান্ট" (হর্ন + গালমন্দ বার্তা)।
+   ৬. প্রতিদ্বন্দ্বী ওভারহোল: বাঁকের ভেতরের লাইন ধরে,
+      তীব্র বাঁকে ব্রেক করে, সোজা পথে গতি ধরে — খাঁটি রেসার।
    Externally boosted module: window.BBX + window.__bbxRunStart/End.
    localStorage: bbx_champ_v1, bbx_campaign_v1
    ============================================================ */
@@ -84,22 +86,37 @@
     g.visible = false;
     B.scene.add(g);
     rival = {
-      group: g, z: -2, lane: 1.7, wobble: rand(0, 6.28),
-      pace: race.pace * rand(0.97, 1.03), done: false, finishZ: 0
+      group: g, z: -2, lane: 1.7, laneSm: 1.7, wobble: rand(0, 6.28),
+      pace: race.pace * rand(0.97, 1.03), curPace: 0, done: false, finishZ: 0
     };
+    rival.curPace = rival.pace;
     tauntT = 12;
   }
   function rivalTick(dt) {
     if (!rival) return;
     if (B.state !== 'playing') { rival.group.visible = false; return; }
-    rival.wobble += dt * 1.15;
-    rival.z += rival.pace * dt;
-    var lane = 1.7 + Math.sin(rival.wobble) * 0.18;
-    var x = B.roadCenterX(rival.z) + lane;
+    // —— নতুন ড্রাইভিং মডেল: বাঁক আন্দাজ, ভেতরের লাইন, ব্রেকিং ——
+    var lookDX = B.roadCenterDX(rival.z + 16);            // সামনে বাঁকের তীব্রতা
+    var bend = Math.abs(lookDX);
+    // ভেতরের দিকে লাইন (ডান বাঁকে ডানে, বাঁ বাঁকে বাঁয়ে), রাস্তার ভেতরে
+    var inside = clamp(lookDX * 15, -2.35, 2.35);
+    // সোজা পথে সূক্ষ্ম ওয়েবল, বাঁকে একদম স্থির লাইন
+    rival.wobble += dt * (bend > 0.16 ? 0.55 : 1.15);
+    var sway = Math.sin(rival.wobble) * (bend > 0.16 ? 0.04 : 0.16);
+    var laneTarget = clamp(inside + sway, -2.35, 2.35);
+    // মসৃণ লাইন পরিবর্তন — কখনো লাফ দেয় না
+    rival.laneSm += (laneTarget - rival.laneSm) * Math.min(1, dt * (bend > 0.16 ? 2.8 : 1.7));
+    // তীব্র বাঁকে ব্রেক, সোজা পথে রেস পেস ধরে রাখে
+    var paceTarget = rival.pace * (bend > 0.30 ? 0.62 : bend > 0.18 ? 0.79 : 1.0);
+    rival.curPace += (paceTarget - rival.curPace) * Math.min(1, dt * 2.1);
+    rival.z += rival.curPace * dt;
+    var x = B.roadCenterX(rival.z) + rival.laneSm;
     var y = B.terrainHeight(x, rival.z);
     rival.group.position.set(x, y, rival.z);
     rival.group.rotation.order = 'YXZ';
-    rival.group.rotation.y = Math.atan(B.roadCenterDX(rival.z));
+    rival.group.rotation.y = Math.atan(B.roadCenterDX(rival.z) + ((rival.laneSm - (rival.laneSmPrev || rival.laneSm)) * 2.2));
+    rival.group.rotation.z = clamp(-lookDX * 0.35, -0.16, 0.16);   // কর্নারে শরীর হেলে
+    rival.laneSmPrev = rival.laneSm;
     var slope = (B.roadHeight(rival.z + 2.5) - B.roadHeight(rival.z - 2.5)) / 5;
     rival.group.rotation.x = clamp(-Math.atan(slope), -0.3, 0.3);
     rival.group.visible = true;
@@ -113,6 +130,7 @@
       B.truck.pos.z += (dz / d) * ov * 0.5;
       B.truck.speed *= 0.86;
       rival.pace = Math.min(rival.pace + 0.25, 16.5);
+      rival.curPace = Math.min((rival.curPace || rival.pace) + 0.25, 16.5);
     }
     // radio taunts
     tauntT -= dt;
