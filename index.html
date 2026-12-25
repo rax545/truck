@@ -293,6 +293,7 @@
           </div>
           <div id="tmod-list" class="grid grid-cols-3 gap-1 max-h-44 overflow-y-auto pr-0.5"></div>
           <div class="text-[8px] text-stone-500 mt-1">এক ক্লিকে লাগানো/সরানো যায় • পছন্দ সেভ থাকে</div>
+          <div id="veh-status" class="text-[9px] text-stone-400 mt-1 border-t border-white/5 pt-1">🛞 টায়ার প্রেসার জানা যায়নি</div>
           <div class="flex items-center justify-between gap-2 mt-1.5">
             <span class="text-[10px] font-bold text-stone-300">📯 হর্ন</span>
             <div id="horn-pick" class="flex gap-1"></div>
@@ -478,6 +479,12 @@
     <div class="flex items-center gap-2"><span>⛽ তেল</span><div class="flex-1 h-2 bg-white/15 rounded-full overflow-hidden"><div id="hud-fuel-bar" class="h-full bg-amber-400" style="width:100%"></div></div></div>
     <div id="hud-fuel-next" class="text-[10px] text-sky-300 mt-1"></div>
   </div>
+  <div id="hud-wear-box" class="hidden fixed left-3 z-20 pointer-events-none bg-black/55 rounded-xl px-3 py-2 text-white text-[11px] font-bold w-44 space-y-1" style="bottom:14.5rem">
+    <div class="flex items-center gap-2"><span>🔥 ইঞ্জিন</span><div class="flex-1 h-2 bg-white/15 rounded-full overflow-hidden"><div id="hud-heat-bar" class="h-full bg-amber-400" style="width:0%"></div></div></div>
+    <div class="flex items-center gap-2"><span>🛞 টায়ার</span><div class="flex-1 h-2 bg-white/15 rounded-full overflow-hidden"><div id="hud-tire-bar" class="h-full bg-emerald-400" style="width:100%"></div></div></div>
+    <div id="hud-wear-status" class="text-[9px] text-stone-300">ইঞ্জিন স্বাভাবিক</div>
+  </div>
+  <div id="sleep-veil" class="fixed inset-0 pointer-events-none" style="z-index:15; opacity:0; background: radial-gradient(ellipse at center, transparent 52%, rgba(2,6,23,0.92) 100%); transition: opacity .6s"></div>
   <div id="hud-timer" class="hidden fixed left-1/2 -translate-x-1/2 top-28 z-20 pointer-events-none bg-black/60 rounded-lg px-3 py-1 text-amber-200 text-sm font-bold tabular-nums"></div>
 
   <!-- Toast -->
@@ -2946,6 +2953,9 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
     let ditchFall = null;   // { vy, t, side } — খাদে পড়ে যাওয়ার tumble
     let curGear = 1, dipT = 0;
     let fuelLvl = 100, emptyT = 0, timeMode = false;
+    let engineHeat = 0, drowsiness = 0, limpMode = false, tireLvl = 100, wearSaveT = 0;
+    let heatWarned = false, tireWarned = false, drowseWarned = false;
+    try { const t = parseFloat(localStorage.getItem('bbx_tires_v1')); if (t >= 8 && t <= 100) tireLvl = t; } catch (e) {}
     const pumpsUsed = new Set();
     const cpPassed = new Set();   // checkpoint indexes crossed this run
     let ROCK_ZONES = [], rockFalls = [];   //পাথর পড়া hazard (থানচি/সাঙ্গু)
@@ -2986,6 +2996,8 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       get plateText() { return currentPlateText; }, set plateText(v) { currentPlateText = v; },
       get bannerTheme() { return currentBannerTheme; }, set bannerTheme(v) { currentBannerTheme = v; },
       get upgLevels() { return upgLevels; }, get qTier() { return qTier; },
+      get tireLvl() { return tireLvl; }, get engineHeat() { return engineHeat; },
+      get drowsiness() { return drowsiness; }, get limpMode() { return limpMode; },
       scene, camera, renderer, truckRoot, chassis, worldGroup, cargoWorldGroup,
       get FINISH_Z() { return FINISH_Z; }, ROAD_HALF_WIDTH,
       toast, toBn, clamp, roadCenterX, roadCenterDX, roadHeight, terrainHeight,
@@ -3055,6 +3067,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       route = ROUTES[routeKey]; buildWorld(); spawnCargo(); resetTruck(0);
       runStartT = performance.now();
       fuelLvl = 100; emptyT = 0; pumpsUsed.clear(); cpPassed.clear();
+      engineHeat = 0; drowsiness = 0; limpMode = false; heatWarned = false; tireWarned = false; drowseWarned = false;
       curGear = 1; dipT = 0; mudCd = 0;
       scene.fog.color.set(routeKey === 'sangu' ? 0xa9c7b4 : routeKey === 'thanchi' ? 0xd9c7a6 : routeKey === 'nilgiri' ? 0xbcd3e4 : routeKey === 'srimangal' ? 0xa4b896 : routeKey === 'haor' ? 0xaebfc9 : routeKey === 'coxs' ? 0xd8cbb2 : 0xc4cfc4);
       for (const r of rockFalls) worldGroup.remove(r.mesh);
@@ -3101,6 +3114,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
         addTopScore(routeKey, score, time);
         renderRouteBest(routeKey);
       }
+      try { localStorage.setItem('bbx_tires_v1', String(tireLvl)); } catch (e) {}
       saveGarage(); renderUpgrades();
       document.getElementById('menu-coins').textContent = `🪙 ${toBn(totalCoins)}`;
       document.getElementById('end-badge').textContent = win ? (newRecord ? 'নতুন রেকর্ড!' : 'ডেলিভারি সম্পন্ন!') : 'মিশন ব্যর্থ';
@@ -3385,7 +3399,10 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       fuelLvl = Math.max(0, fuelLvl - (th ? (0.9 + (bst ? 0.8 : 0)) : 0.15) * UPG.tank * dt);
       for (const z of PUMP_Z) {
         if (!pumpsUsed.has(z) && Math.abs(truck.pos.z - z) < 5) {
-          pumpsUsed.add(z); fuelLvl = 100; playCoin(); toast('⛽ তেল ভরা হলো!');
+          pumpsUsed.add(z); fuelLvl = 100; playCoin();
+          engineHeat = 0; drowsiness = 0; limpMode = false; tireLvl = Math.min(100, tireLvl + 55);
+          try { localStorage.setItem('bbx_tires_v1', String(tireLvl)); } catch (e) {}
+          toast('⛽ তেল ভরা + ☕ চা + টায়ার ফুলানো হলো!');
         }
       }
       for (const cpx of CHECKPOINT_ZS) {
@@ -3397,6 +3414,24 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
         }
       }
       updateRockfalls(dt);
+      // ===== গাড়ির অবস্থা: ইঞ্জিন তাপ / টায়ার / ক্লান্তি =====
+      const distKm = Math.abs(truck.speed) * dt / 1000;
+      if (gameState === 'playing' && !freeMode) {
+        const climbHeat = Math.max(0, slopeSin) * (th ? 1 : 0.35);
+        engineHeat = clamp(engineHeat + dt * (climbHeat * 7.2 + (bst ? 4.2 : 0) + (th ? 0.55 : -3.4)), 0, 100);
+        tireLvl = clamp(tireLvl - distKm * 1.9 - (inMud ? dt * 1.1 : 0) - (Math.abs(truck.ax) > 6 ? dt * 0.65 : 0), 8, 100);
+        drowsiness = clamp(drowsiness + dt * 0.16 + distKm * 1.35, 0, 100);
+        wearSaveT += dt;
+        if (wearSaveT > 3) { wearSaveT = 0; try { localStorage.setItem('bbx_tires_v1', String(tireLvl)); } catch (e) {} }
+      }
+      if (!limpMode && engineHeat >= 100) { limpMode = true; toast('🔥 ইঞ্জিন লিম্প মোডে! গতি সীমিত — ঠান্ডা হলে স্বাভাবিক হবে'); playThud(); }
+      else if (limpMode && engineHeat <= 30) { limpMode = false; toast('🌡️ ইঞ্জিন ঠান্ডা হয়েছে — স্বাভাবিক গতি ফিরেছে'); }
+      if (!heatWarned && engineHeat >= 80) { heatWarned = true; toast('🌡️ ইঞ্জিন গরম! গতি/বুস্ট কমাও'); }
+      else if (heatWarned && engineHeat < 60) heatWarned = false;
+      if (!tireWarned && tireLvl <= 35) { tireWarned = true; toast('🛞 টায়ারে হাওয়া কম! পরের পাম্পে ফুলিয়ে নাও'); }
+      else if (tireWarned && tireLvl > 55) tireWarned = false;
+      if (!drowseWarned && drowsiness >= 62) { drowseWarned = true; toast('🥱 চোখে ঘুম আসছে! পাম্পে থামলে চা পাবে'); }
+      else if (drowseWarned && drowsiness < 40) drowseWarned = false;
       if (fuelLvl <= 0 && Math.abs(truck.speed) < 0.5) {
         emptyT += dt;
         if (emptyT > 5 && !freeMode) endGame(false, 'তেল ফুরিয়ে গেছে!');
@@ -3408,6 +3443,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       }
       const mudK = inMud ? 0.8 : 1;
       const rainK = (window._isRain && !(window._bridgeZones && window._bridgeZones.some((b) => truck.pos.z >= b.zMin && truck.pos.z <= b.zMax))) ? 0.82 : 1;   // wet road = less grip (not on bridges)
+      const tireK = tireLvl < 25 ? 0.68 : tireLvl < 50 ? 0.85 : 1;   // টায়ারে হাওয়া কম = গ্রিপ কমে
       // automatic 4-speed gearbox with hysteresis
       const kmhNow = Math.abs(truck.speed) * 3.6;
       if (truck.speed >= -0.5) {
@@ -3424,9 +3460,10 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       accel -= truck.speed * 0.42;
 
       const prevSpd = truck.speed;
-      truck.speed = clamp(truck.speed + accel * dt, -7.5, (bst ? 26 : 20.5) * UPG.top * mudK);
-      const turnRate = (truck.speed / 3.2) * Math.tan(truck.steer) * UPG.steer * (inMud ? 0.72 : 1) * rainK;
-      truck.yaw += turnRate * dt;
+      truck.speed = clamp(truck.speed + accel * dt, -7.5, limpMode ? 8 : (bst ? 26 : 20.5) * UPG.top * mudK);
+      const drowseSway = (drowsiness > 72 && gameState === 'playing') ? Math.sin(performance.now() * 0.0038) * 0.35 : 0;   // ঘুমঘুমলে স্টিয়ার এদিক-ওদিক
+      const turnRate = (truck.speed / 3.2) * Math.tan(truck.steer) * UPG.steer * (inMud ? 0.72 : 1) * rainK * tireK;
+      truck.yaw += (turnRate * (1 + drowseSway)) * dt;
       truck.pos.x += Math.sin(truck.yaw) * truck.speed * dt;
       truck.pos.z += Math.cos(truck.yaw) * truck.speed * dt;
       truck.ax = truck.speed * turnRate; truck.az = (truck.speed - prevSpd) / Math.max(dt, 0.001);
@@ -3676,6 +3713,16 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       }
       document.getElementById('hud-cargo').textContent = `🍌 ${toBn(activeCargo)}/১৬`;
       {
+      const wbx = document.getElementById('hud-wear-box');
+      if (wbx) {
+        wbx.classList.remove('hidden');
+        const eb = document.getElementById('hud-heat-bar'), tb = document.getElementById('hud-tire-bar'), st = document.getElementById('hud-wear-status');
+        if (eb) { eb.style.width = engineHeat + '%'; eb.style.background = engineHeat > 80 ? '#ef4444' : engineHeat > 55 ? '#fb923c' : '#fbbf24'; }
+        if (tb) { tb.style.width = tireLvl + '%'; tb.style.background = tireLvl < 35 ? '#ef4444' : '#34d399'; }
+        if (st) st.textContent = limpMode ? 'লিম্প মোড — গতি সীমিত!' : engineHeat > 80 ? 'ইঞ্জিন গরম — থামাও!' : engineHeat > 55 ? 'ইঞ্জিন গরম হচ্ছে' : 'ইঞ্জিন স্বাভাবিক';
+        const veil = document.getElementById('sleep-veil');
+        if (veil) veil.style.opacity = drowsiness > 45 ? String(Math.min(0.6, (drowsiness - 45) / 90)) : '0';
+      }
       const fbx = document.getElementById('hud-fuel-box');
       if (fbx) {
         fbx.classList.remove('hidden');
