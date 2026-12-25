@@ -6,6 +6,8 @@
    down with flashing lightbar and siren. Speed cameras are placed
    proportionally along the route (20% / 45% / 70% of FINISH_Z).
    Escape by breaking away or finish first.
+   রোডব্লক (wanted ≥ ২): রাস্তার মাঝে পুলিশ ব্যারিকেড —
+   পাশ ফাঁক দিয়ে এড়িয়ে যাও, ধাক্কা লাগলে গতি ধসে পড়ে।
    ============================================================ */
 (function () {
   'use strict';
@@ -41,6 +43,8 @@
   var escapeT = 0, touchT = 0;
 
   var police = null;              // {g, pos, yaw, speed, red, blue, redM, blueM}
+  var roadblock = null;           // {g, z, x, half} — পুলিশ ব্যারিকেড (wanted >= 2)
+  var rbCooldown = 0;
   var siren = null;               // {osc, g, hi}
   var camProps = [];
   var lastRoute = null, lastBuild = -1e9;
@@ -315,6 +319,86 @@
     escapeT = 0; touchT = 0;
   }
 
+  // ---------- roadblock: পুলিশ ব্যারিকেড ----------
+  function buildRoadblock() {
+    var g = new THREE.Group();
+    // striped barricade boards
+    var orange = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.55, emissive: 0x2a1500 });
+    var white = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 });
+    var dark = new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.7 });
+    function board(y) {
+      var b = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.34, 0.14), orange);
+      b.position.set(0, y, 0); g.add(b);
+      [-1.35, 0, 1.35].forEach(function (sx) {
+        var s = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.35, 0.15), white);
+        s.position.set(sx, y, 0.005); g.add(s);
+      });
+    }
+    board(1.05); board(0.62);
+    // legs
+    [-2.0, 2.0].forEach(function (lx) {
+      var leg = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 1.35, 8), dark);
+      leg.position.set(lx, 0.67, 0); g.add(leg);
+    });
+    // cones on both ends
+    [-2.6, 2.6].forEach(function (cx) {
+      var cone = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.68, 8), orange);
+      cone.position.set(cx, 0.34, 0.3); g.add(cone);
+      var band = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.17, 0.14, 8), white);
+      band.position.set(cx, 0.3, 0.3); g.add(band);
+    });
+    // strobe lamps (amber) for visibility
+    var lampMat = new THREE.MeshBasicMaterial({ color: 0xffb020 });
+    var lamps = [];
+    [-1.0, 1.0].forEach(function (lx) {
+      var lamp = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 6), lampMat.clone());
+      lamp.position.set(lx, 1.34, 0); g.add(lamp); lamps.push(lamp);
+    });
+    g.userData.lamps = lamps;
+    return g;
+  }
+  function removeRoadblock() {
+    if (roadblock) { try { B.scene.remove(roadblock.g); } catch (e) {} }
+    roadblock = null;
+  }
+  function ensureRoadblock() {
+    if (roadblock || rbCooldown > 0) return;
+    if (wanted < 2 || B.state !== 'playing' || B.freeMode) return;
+    var t = B.truck;
+    if (!t) return;
+    var z = clamp(t.pos.z + 150, 40, B.FINISH_Z - 30);
+    if (Math.abs(z - t.pos.z) < 60) return;
+    var lane = Math.random() < 0.5 ? -1.35 : 1.35;   // one side blocked — the other is open
+    var x = B.roadCenterX(z) + lane;
+    var g = buildRoadblock();
+    g.position.set(x, B.terrainHeight(x, z), z);
+    g.rotation.y = Math.atan(B.roadCenterDX(z));
+    B.scene.add(g);
+    roadblock = { g: g, z: z, x: x, half: 2.2 };
+    B.toast('🚧 সামনে পুলিশ ব্যারিকেড! ফাঁকা জায়গা দিয়ে যাও');
+  }
+  function updateRoadblock(dt) {
+    rbCooldown -= dt;
+    if (!roadblock) return;
+    var t = B.truck;
+    if (B.state !== 'playing' || wanted < 2) { removeRoadblock(); rbCooldown = 8; return; }
+    // amber lamp strobe
+    if (roadblock.g && roadblock.g.userData.lamps) {
+      var on = Math.sin(performance.now() * 0.011) > 0;
+      roadblock.g.userData.lamps.forEach(function (l) { l.material.color.setHex(on ? 0xffc84a : 0x5a3a00); });
+    }
+    if (Math.abs(t.pos.z - roadblock.z) < 1.7 && Math.abs(t.pos.x - roadblock.x) < roadblock.half + 1.15) {
+      t.speed *= 0.3;
+      try { window._hitShake = 0.7; } catch (e) {}
+      try { if (B.playThud) B.playThud(); } catch (e) {}
+      B.toast('🚧 ব্যারিকেডে ধাক্কা! বড় গতি হারালে');
+      removeRoadblock();
+      rbCooldown = 18;
+      return;
+    }
+    if (t.pos.z > roadblock.z + 14) { removeRoadblock(); rbCooldown = 14; }
+  }
+
   function updatePolice(dt) {
     if (!police) return;
     var t = B.truck;
@@ -393,9 +477,10 @@
 
   function tick(dt) {
     if (!B) return;
-    if (B.state !== 'playing') { if (chip) chip.style.display = 'none'; return; }
+    if (B.state !== 'playing') { if (chip) chip.style.display = 'none'; if (roadblock) roadblock.g.visible = false; return; }
+    if (roadblock) roadblock.g.visible = true;
     var now = performance.now() * 0.001;
-    if (now - lastBuild > 2 && lastRoute !== B.routeKey) buildCameras();
+    if (now - lastBuild > 2 && lastRoute !== B.routeKey) { removeRoadblock(); rbCooldown = 6; buildCameras(); }
     var t = B.truck;
     var kmh = Math.abs(t.speed) * 3.6;
     cooldown -= dt;
@@ -403,6 +488,8 @@
     if (cleanT > 25 && wanted > 0 && !police) { wanted--; cleanT = 0; updateChip(); }
 
     checkCameras();
+    ensureRoadblock();
+    updateRoadblock(dt);
 
     // sustained speeding at night builds heat
     var night = (window._nightF || 0) > 0.5;
