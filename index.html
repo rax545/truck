@@ -303,7 +303,7 @@
            style="text-shadow: 0 2px 6px rgba(0,0,0,0.85);">
         <span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block shadow"></span>
         <span>প্রথম কলার ডেলিভারি পৌঁছে দাও</span>
-        <span id="menu-route-dist-top" class="text-white tabular-nums">৭২০ মি</span>
+        <span id="menu-route-dist-top" class="text-white tabular-nums">২৪০০ মি</span>
       </div>
       <div class="flex items-center gap-3">
         <button id="btn-route-prev" type="button" class="text-white/90 hover:text-amber-300 text-2xl sm:text-3xl font-bold cursor-pointer px-1" style="text-shadow: 0 2px 8px rgba(0,0,0,0.85);">‹</button>
@@ -311,7 +311,7 @@
              style="text-shadow: 0 4px 14px rgba(0,0,0,0.85), 0 2px 0 #1c1917;">নীলাচল</div>
         <button id="btn-route-next" type="button" class="text-white/90 hover:text-amber-300 text-2xl sm:text-3xl font-bold cursor-pointer px-1" style="text-shadow: 0 2px 8px rgba(0,0,0,0.85);">›</button>
       </div>
-      <div id="menu-route-km" class="text-xs font-bold text-stone-200 tracking-wider mb-1 pr-1" style="text-shadow: 0 2px 6px rgba(0,0,0,0.85);">০.৭২ কিমি</div>
+      <div id="menu-route-km" class="text-xs font-bold text-stone-200 tracking-wider mb-1 pr-1" style="text-shadow: 0 2px 6px rgba(0,0,0,0.85);">২.৪০ কিমি</div>
       <div class="mt-3 bg-black/30 rounded-xl p-2.5 border border-white/10">
         <div class="text-[11px] font-bold text-amber-200 mb-1.5">🎚 গ্রাফিক্স মান</div>
         <div class="grid grid-cols-3 gap-1.5">
@@ -363,7 +363,7 @@
           <div class="relative flex-1 h-1.5 bg-white/15 rounded-full overflow-hidden">
             <div id="hud-progress" class="h-full bg-gradient-to-r from-emerald-400 to-amber-400 rounded-full" style="width: 0%"></div>
           </div>
-          <span class="text-stone-400 tabular-nums">৭২০ মি</span>
+          <span id="hud-dist-total" class="text-stone-400 tabular-nums">২৪০০ মি</span>
         </div>
         <!-- Route Map: live SVG profile with pump markers (পিক সামনে কেমন?) -->
         <div class="hud-pill rounded-lg px-2 py-1 w-52 sm:w-64">
@@ -379,10 +379,7 @@
             </defs>
             <path d="M0,12 H200 M0,22 H200" stroke="rgba(255,255,255,0.10)" stroke-width="0.6" stroke-dasharray="2 3"/>
             <path id="elev-path" d="M0,29 L200,29" fill="none" stroke="url(#elev-grad)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-            <circle cx="30.6" cy="29" r="1.7" fill="#f87171" stroke="#0c0a09" stroke-width="0.6"/>
-            <circle cx="69.4" cy="29" r="1.7" fill="#f87171" stroke="#0c0a09" stroke-width="0.6"/>
-            <circle cx="116.7" cy="29" r="1.7" fill="#f87171" stroke="#0c0a09" stroke-width="0.6"/>
-            <circle cx="166.7" cy="29" r="1.7" fill="#f87171" stroke="#0c0a09" stroke-width="0.6"/>
+            <g id="elev-pumps"></g>
             <circle id="elev-start" cx="2.2" cy="29" r="2.1" fill="#34d399" stroke="#0c0a09" stroke-width="0.8"/>
             <text id="elev-flag" x="197" y="10.5" font-size="8.5" text-anchor="end" fill="#fde047">🏁</text>
             <circle id="elev-dot" cx="0" cy="29" r="4" fill="#fde047" stroke="#1c1917" stroke-width="1.3"/>
@@ -621,6 +618,13 @@
         </div>
       </div>
       <div class="flex flex-col gap-2 mt-4">
+        <div class="mt-3 text-left">
+          <div class="flex items-center justify-between text-[9px] text-stone-400 mb-1"><span>রুট অগ্রগতি</span><span id="end-track-pct" class="tabular-nums">০%</span></div>
+          <div class="relative h-2 rounded-full bg-white/10">
+            <div id="end-track-fill" class="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-emerald-400 to-amber-400" style="width:0%"></div>
+            <div id="end-track-dot" class="absolute top-1/2 w-3.5 h-3.5 rounded-full bg-amber-300 border-2 border-stone-900 shadow" style="left:0%; transform:translate(-50%,-50%)"></div>
+          </div>
+        </div>
         <button id="btn-retry" class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-stone-950 font-bold text-sm cursor-pointer">আবার খেলো</button>
         <button id="btn-end-menu" class="w-full py-2 rounded-xl bg-white/10 hover:bg-white/20 text-stone-200 font-bold text-sm cursor-pointer">মূল মেনু</button>
       </div>
@@ -629,7 +633,9 @@
 
   <script>
   (() => {
-    const FINISH_Z = 720;
+    const ROUTE_FINISH = { nilachal: 2400, nilgiri: 3000, thanchi: 3800 };   // long mountain routes; others keep 720 m
+    const finishForRoute = (rk) => ROUTE_FINISH[rk] || 720;
+    let FINISH_Z = finishForRoute('nilachal');   // reassigned per selected route (see applyRouteLength)
     const ROAD_HALF_WIDTH = 4.2;
     const IS_MOBILE = window.matchMedia('(pointer: coarse)').matches || Math.min(window.innerWidth, window.innerHeight) < 600;
 // ==================== QUALITY TIERS (high graphics, smooth frame rate) ====================
@@ -638,6 +644,78 @@ const TIERS = {
   MID:  { pr: 1.0,  aa: false, shadows: false, mist: true,  treeStep: 13,  shadowMap: 512 },
   LOW:  { pr: 0.75, aa: false, shadows: false, mist: false, treeStep: 19,  shadowMap: 512 }
 };
+// ============ WORLD PLACEMENTS — scaled dynamically to FINISH_Z (no 720 m hardcoded arrays) ============
+let BRIDGE_ZS = [], PUMP_Z = [], MUD_RANGES = [], SHOP_ZS = [], CHECKPOINT_ZS = [], LSCALE = 1;
+const effStep = (base) => base * Math.max(1, LSCALE * 0.5);   // decorative spacing grows sub-linearly so instance counts stay bounded on 2.4–3.8 km routes
+function nearBridge(zv, pad = 18) {
+  for (const b of BRIDGE_ZS) if (Math.abs(zv - b) < pad) return true;
+  return false;
+}
+// Bridges every ~450 m (skip start 0–180 m & last FINISH_Z−120 m)
+function computeBridges(f) {
+  const zs = [];
+  for (let z = 450; z < f - 120; z += 450) zs.push(Math.round(z));
+  return zs;
+}
+// Fuel pumps every ~460 m (tank lasts ~110 s of full throttle ⇒ never stranded)
+function computePumps(f) {
+  const zs = [];
+  for (let z = 220; z < f - 60; z += 460) zs.push(Math.round(z));
+  return zs;
+}
+// Tea shops / food carts roughly every ~380 m on straighter segments, never beside a bridge or pump
+function computeShops(f, bridges, pumps) {
+  const zs = [];
+  for (let z = 130; z < f - 40; z += 380) {
+    const zz = Math.round(z);
+    if (Math.abs(roadCenterDX(zz)) > 0.34) continue;             // too sharp a bend for a stall (kept under ~19° heading)
+    if (bridges.some((b) => Math.abs(zz - b) < 18)) continue;   // never on/near a bridge
+    if (pumps.some((p) => Math.abs(zz - p) < 15)) continue;    // never stacked on a fuel pump
+    zs.push(zz);
+  }
+  return zs;
+}
+// Checkpoints every 500 m (500/1000/1500…) — shifted forward if one lands on a bridge/pump/shop
+function computeCheckpoints(f, bridges, pumps, shops) {
+  const zs = [];
+  const bad = (zz) =>
+    bridges.some((b) => Math.abs(zz - b) < 20) ||
+    pumps.some((p) => Math.abs(zz - p) < 20) ||
+    shops.some((s) => Math.abs(zz - s) < 20);
+  for (let z = 500; z < f - 60; z += 500) {
+    let cz = z;
+    while (bad(cz) && cz < z + 150) cz += 25;
+    if (!bad(cz)) zs.push(Math.round(cz));
+  }
+  return zs;
+}
+// One mud zone between each pair of bridges (34 m long), never within ±20 m of a bridge/pump/shop
+function computeMudRanges(bridges, pumps, shops) {
+  const forbidden = [
+    ...bridges.map((b) => [b - 20, b + 20]),
+    ...pumps.map((p) => [p - 20, p + 20]),
+    ...shops.map((s) => [s - 20, s + 20]),
+  ];
+  const zones = [], half = 17;
+  for (let i = 0; i < bridges.length - 1; i++) {
+    const gapA = bridges[i] + 20 + half, gapB = bridges[i + 1] - 20 - half;
+    if (gapB - gapA < 8) continue;
+    const mid = (gapA + gapB) / 2;
+    for (const cand of [mid, mid - 45, mid + 45, mid - 90, mid + 90, mid - 135, mid + 135]) {
+      const z0 = Math.round(cand - half), z1 = Math.round(cand + half);
+      if (z0 < gapA - half || z1 > gapB + half) continue;
+      if (forbidden.some(([f0, f1]) => z1 > f0 && z0 < f1)) continue;
+      zones.push([z0, z1]);
+      break;
+    }
+  }
+  return zones;
+}
+function applyRouteLength(rk) {
+  FINISH_Z = finishForRoute(rk);
+  const hudTot = document.getElementById('hud-dist-total');
+  if (hudTot) hudTot.textContent = toBn(FINISH_Z) + ' মি';
+}
 const TIER_ORDER = ['LOW', 'MID', 'HIGH'];
 function detectTier() {
   if (!IS_MOBILE) return 'HIGH';
@@ -1419,10 +1497,9 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
     }
 
     // Mud zones: fixed road stretches (never on a bridge). Dark wet-mud ribbon drawn on the road.
-    const MUD_RANGES = [[60, 96], [236, 272], [420, 452], [598, 636]];
     function buildMudZones() {
       mudZones = [];
-      const BR = [165, 365, 545];
+      const BR = BRIDGE_ZS;
       for (const [z0, z1] of MUD_RANGES) {
         if (z1 >= FINISH_Z - 10) continue;
         if (BR.some((b) => z1 > b - 17 && z0 < b + 17)) continue;
@@ -1464,14 +1541,13 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
     function onGearShift(dir) { dipT = 0.14; playShiftBlip(dir); if (window.__gearHook) window.__gearHook(dir); }
 
     // ==================== INSTANCED ROADSIDE JUNGLE + GPU WIND SWAY ====================
-    const JUNGLE_BRIDGES = [165, 365, 545], JUNGLE_SHOPS = [72, 228, 322, 438, 608];
     const _jM4 = new THREE.Matrix4(), _jPos = new THREE.Vector3(), _jQuat = new THREE.Quaternion();
     const _jScl = new THREE.Vector3(), _jCol = new THREE.Color(), _jAxis = new THREE.Vector3(0, 1, 0);
     const windU = { value: 0 };           // shared uniform: one value drives every foliage material
     let jungleMeshes = [];
     function jungleBlocked(z) {
-      for (const b of JUNGLE_BRIDGES) if (Math.abs(z - b) < 17) return true;
-      for (const sz of JUNGLE_SHOPS) if (Math.abs(z - sz) < 13) return true;
+      for (const b of BRIDGE_ZS) if (Math.abs(z - b) < 17) return true;
+      for (const sz of SHOP_ZS) if (Math.abs(z - sz) < 13) return true;
       return false;
     }
     // Vertex-shader sway: only the top of each plant moves (height-weighted), no CPU work per frame
@@ -1588,14 +1664,15 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       roadMat = qTier === 'LOW'
         ? new THREE.MeshLambertMaterial({ map: tColor, polygonOffset: true, polygonOffsetFactor: -2 })
         : new THREE.MeshStandardMaterial({ map: tColor, bumpMap: tBump, bumpScale: 0.12, roughness: 1.0, roughnessMap: tRough, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2 });
-      const BR = [165, 365, 545], runs = [];
+      const BR = BRIDGE_ZS, runs = [];
+      const roadStep = FINISH_Z > 2000 ? Math.min(4, 2 + (FINISH_Z - 2000) / 1000) : 2;   // slightly longer segments on km-long climbs
       let start = -8;
       for (const b of BR) { if (b - 11.2 > start) runs.push([start, b - 11.2]); start = b + 11.2; }
       if (FINISH_Z + 6 > start) runs.push([start, FINISH_Z + 6]);
       for (const [z0, z1] of runs) {
         const pos = [], uv = [], idx = [];
         let row = 0;
-        for (let z = z0; z <= z1 + 0.001; z += 2) {
+        for (let z = z0; z <= z1 + 0.001; z += roadStep) {
           const cx = roadCenterX(z);
           for (const sx of [-1, 1]) {
             const x = cx + sx * ROAD_HALF_WIDTH;
@@ -1618,18 +1695,44 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
     // Dispose everything the previous route owned (geometries, materials and their textures)
     const SHARED_TEX = new Set();   // globals reused across route rebuilds — never dispose these
     SHARED_TEX.add(groundTex).add(leafTex).add(mistTex).add(rainTex).add(bannerTex).add(plateTex);
-    function disposeWorldGroup() {
-      worldGroup.traverse((o) => {
-        if (o.geometry) o.geometry.dispose();
-        if (o.material) {
-          const list = Array.isArray(o.material) ? o.material : [o.material];
-          for (const m of list) {
-            for (const k of Object.keys(m)) { const v = m[k]; if (v && v.isTexture && !SHARED_TEX.has(v)) v.dispose(); }
-            m.dispose();
-          }
+    const disposeOneMesh = (o) => {
+      if (o.geometry) o.geometry.dispose();
+      if (o.material) {
+        const list = Array.isArray(o.material) ? o.material : [o.material];
+        for (const m of list) {
+          for (const k of Object.keys(m)) { const v = m[k]; if (v && v.isTexture && !SHARED_TEX.has(v)) v.dispose(); }
+          m.dispose();
         }
-      });
+      }
+    };
+    function disposeWorldGroup() {
+      worldGroup.traverse(disposeOneMesh);
+      pickupGroup.traverse(disposeOneMesh);   // coins & pickups are rebuilt per route
       roadMat = null; roadTextures = [];
+    }
+
+    // Checkpoint gantries every ~500 m — white/red poles + striped banner, NO colliders (can never trap the truck)
+    function buildCheckpoints() {
+      if (!CHECKPOINT_ZS.length) return;
+      const stripeTex = makeTex(makeCanvas(256, 64, (ctx, w, h) => {
+        for (let x = 0, i = 0; x < w; x += 32, i++) { ctx.fillStyle = i % 2 ? '#ef4444' : '#f8fafc'; ctx.fillRect(x, 0, 32, h); }
+        ctx.fillStyle = '#111827'; ctx.font = 'bold 24px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('চেকপয়েন্ট', w / 2, h / 2 + 1);
+      }), 2, 1, true);
+      const stripeMat = new THREE.MeshLambertMaterial({ map: stripeTex });
+      const whitePost = new THREE.MeshLambertMaterial({ color: 0xf8fafc });
+      const redPost = new THREE.MeshLambertMaterial({ color: 0xdc2626 });
+      for (const cz of CHECKPOINT_ZS) {
+        const cx = roadCenterX(cz), cy = roadHeight(cz), yaw = Math.atan(roadCenterDX(cz));
+        const g = new THREE.Group();
+        [-1, 1].forEach((s) => {
+          const p = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 4.9, 6), s > 0 ? redPost : whitePost);
+          p.position.set(s * (ROAD_HALF_WIDTH + 1.1), 2.45, 0); g.add(p);
+        });
+        const ban = new THREE.Mesh(new THREE.BoxGeometry((ROAD_HALF_WIDTH + 1.1) * 2, 0.62, 0.12), stripeMat);
+        ban.position.y = 4.62; g.add(ban);
+        g.position.set(cx, cy - 0.05, cz); g.rotation.y = yaw; worldGroup.add(g);
+      }
     }
 
     // Fuel pumps: red stations beside the road; driving past one refills the tank
@@ -1948,8 +2051,14 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       while (worldGroup.children.length) worldGroup.remove(worldGroup.children[0]);
       while (pickupGroup.children.length) pickupGroup.remove(pickupGroup.children[0]);
       coins = []; fogWisps = []; puddles = []; mudZones = []; swayTrees = []; birds = []; animals = []; window._colliders = []; window._bridgeZones = []; window._riverMats = [];
-      const BRIDGE_ZS = [165, 365, 545];
-      const nearBridge = (zv, pad = 18) => BRIDGE_ZS.some((b) => Math.abs(zv - b) < pad);
+      applyRouteLength(routeKey);
+      LSCALE = Math.max(1, FINISH_Z / 720);
+      BRIDGE_ZS = computeBridges(FINISH_Z);
+      PUMP_Z = computePumps(FINISH_Z);
+      SHOP_ZS = computeShops(FINISH_Z, BRIDGE_ZS, PUMP_Z);
+      CHECKPOINT_ZS = computeCheckpoints(FINISH_Z, BRIDGE_ZS, PUMP_Z, SHOP_ZS);
+      MUD_RANGES = computeMudRanges(BRIDGE_ZS, PUMP_Z, SHOP_ZS);
+      cpPassed.clear();
 
       // Layered misty distant hill silhouettes — near → far, hazier with distance
       const mtnRings = [
@@ -1972,7 +2081,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       // Red Laterite Mud & Lush Tropical Hill Terrain Ribbon
       const _grassNear = routeKey === 'haor' ? [0.17, 0.25, 0.09] : routeKey === 'coxs' ? [0.52, 0.47, 0.30] : routeKey === 'srimangal' ? [0.15, 0.37, 0.12] : [0.13, 0.34, 0.11];
       const _grassFar  = routeKey === 'haor' ? [0.11, 0.17, 0.06] : routeKey === 'coxs' ? [0.44, 0.40, 0.25] : routeKey === 'srimangal' ? [0.09, 0.26, 0.08] : [0.08, 0.23, 0.09];
-      const segZ = 210, segX = 24, zMin = -32, zMax = FINISH_Z + 80, halfSpan = 82;
+      const segZ = Math.max(210, Math.min(1000, Math.round((FINISH_Z + 112) / 4.4))), segX = 24, zMin = -32, zMax = FINISH_Z + 80, halfSpan = 82;
       const pos = [], uvs = [], cols = [], idx = [];
       for (let iz = 0; iz <= segZ; iz++) {
         const v = iz / segZ, z = zMin + v * (zMax - zMin), cx = roadCenterX(z);
@@ -2011,7 +2120,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
 
       // ===== Phase A — Route signature scenery (বাংলাদেশি পথ-ঘাটের রুপ) =====
       function buildWaterRibbon(side, xInner, xOuter, color) {
-        const segs = 80, xs = 3;
+        const segs = Math.max(80, Math.ceil((FINISH_Z + 46) / 9)), xs = 3;
         const rPos = [], rIdx = [];
         for (let i = 0; i <= segs; i++) {
           const v = i / segs, z = -12 + v * (FINISH_Z + 46), cx = roadCenterX(z);
@@ -2055,7 +2164,8 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
         const frondGeo = new THREE.PlaneGeometry(2.4, 0.75);
         let pSeed = 8511;
         const pRand = () => { pSeed = (pSeed * 16807) % 2147483647; return (pSeed - 1) / 2147483646; };
-        for (let z = -10; z < FINISH_Z + 20; z += 17 + pRand() * 14) {
+        const palmStep = Math.max(1, LSCALE * 0.6);
+        for (let z = -10; z < FINISH_Z + 20; z += (17 + pRand() * 14) * palmStep) {
           if (nearBridge(z, 6)) continue;
           for (const side of [1, -1]) {
             if (side === -1 && pRand() < 0.35) continue;
@@ -2079,14 +2189,16 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       if (routeKey === 'srimangal') {
         const bushGeo = new THREE.SphereGeometry(0.78, 7, 5);
         const bushMat = new THREE.MeshLambertMaterial({ color: 0x1e4d1e });
-        const hedges = new THREE.InstancedMesh(bushGeo, bushMat, 900);
+        const hedgeStep = Math.max(2.4, 2.4 * Math.max(1, LSCALE * 0.55));
+        const hedgeMax = Math.min(5200, Math.ceil((FINISH_Z + 58) / hedgeStep) * 6 + 12);
+        const hedges = new THREE.InstancedMesh(bushGeo, bushMat, hedgeMax);
         const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _p = new THREE.Vector3();
         let hi = 0, hSeed = 7737;
         const hRand = () => { hSeed = (hSeed * 16807) % 2147483647; return (hSeed - 1) / 2147483646; };
-        for (let z = -18; z < FINISH_Z + 40 && hi < 900; z += 2.4) {
+        for (let z = -18; z < FINISH_Z + 40 && hi < hedgeMax; z += hedgeStep) {
           if (nearBridge(z, 5)) continue;
           for (const side of [-1, 1]) for (const dist of [7.6, 11.6, 15.6]) {
-            if (hi >= 900) break;
+            if (hi >= hedgeMax) break;
             const x = roadCenterX(z) + side * dist + (hRand() - 0.5) * 0.8;
             const sc = 0.8 + hRand() * 0.5;
             _p.set(x, terrainHeight(x, z) + 0.32 * sc, z); _s.set(sc, sc * 0.62, sc);
@@ -2138,7 +2250,8 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       }
 
       // Trees, boulders, bollards, fog wisps
-      for (let z = -18; z < FINISH_Z + 40; z += TIERS[qTier].treeStep) {
+      const treeStepEff = TIERS[qTier].treeStep * Math.max(1, LSCALE * 0.5);
+      for (let treeI = 0, z = -18; z < FINISH_Z + 40; treeI++, z += treeStepEff) {
         const cx = roadCenterX(z);
         for (let s = 0; s < 2; s++) {
           const side = s === 0 ? -1 : 1;
@@ -2159,21 +2272,21 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
           if (!nearBridge(tz, 17) && Math.abs(tx - cx) < ROAD_HALF_WIDTH + 6.5 && Math.abs(tx - cx) > ROAD_HALF_WIDTH + 2.2) window._colliders.push({ x: tx, z: tz, r: 0.85, kind: 'tree' });
           if (swayTrees.length < 44) swayTrees.push({ obj: tr, phase: rand() * 6.28, amp: 0.018 + rand() * 0.012 });
         }
-        if (z % 19 === 0) {
+        if (treeI % 2 === 1) {
           const rx = cx + (rand() > 0.5 ? 1 : -1) * (ROAD_HALF_WIDTH + 1.5 + rand() * 1.5);
           const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.5 + rand() * 0.5, 0), rockMat);
           rock.position.set(rx, terrainHeight(rx, z) + 0.16, z); rock.scale.set(1.2, 0.72, 1.1); worldGroup.add(rock);
           if (!nearBridge(z, 17)) window._colliders.push({ x: rx, z: z, r: 0.88, kind: 'rock' });
         }
       }
-      for (let z = 18; z < FINISH_Z; z += 22) {
+      for (let postI = 0, z = 18; z < FINISH_Z; postI++, z += effStep(22)) {
         if (nearBridge(z, 18)) continue;
         const cx = roadCenterX(z), side = roadCenterDX(z) >= 0 ? -1 : 1;
         const bx = cx + side * (ROAD_HALF_WIDTH + 0.4), by = terrainHeight(bx, z);
         const p = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.9, 0.24), postWhite); p.position.set(bx, by + 0.4, z); worldGroup.add(p);
         const c = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.24, 0.25), postRed); c.position.set(bx, by + 0.78, z); worldGroup.add(c);
         window._colliders.push({ x: bx, z: z, r: 0.42, kind: 'post' });
-        if (z >= 40 && z % 44 === 18) {
+        if (z >= 40 && postI % 2 === 0) {
           const w = new THREE.Mesh(new THREE.PlaneGeometry(34, 10), new THREE.MeshBasicMaterial({ map: mistTex, color: 0xd0dad2, transparent: true, opacity: 0.24, depthWrite: false, side: THREE.DoubleSide }));
           const baseX = cx + (rand() - 0.5) * 12, baseY = roadHeight(z) + 2.6 + rand() * 2.0;
           w.position.set(baseX, baseY, z); worldGroup.add(w); w.visible = TIERS[qTier].mist;
@@ -2185,6 +2298,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       buildMudZones();
       buildRoad();
       buildPumps();
+      buildCheckpoints();
       buildJungle();
       // Wildflower patches along the roadside (one instanced mesh = cheap)
       (function addWildflowers() {
@@ -2208,8 +2322,8 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       // Glossy Mud-Rimmed Rain Puddles on the red dirt road
       const mudRimMat = new THREE.MeshStandardMaterial({ color: 0x3b1f12, roughness: 0.7, transparent: true, opacity: 0.85 });
       const puddleMat = new THREE.MeshStandardMaterial({ color: 0x4b6a72, roughness: 0.06, metalness: 0.78, transparent: true, opacity: 0.80 });
-      for (let z = 18; z < FINISH_Z - 18; z += 22) {
-        const px = roadCenterX(z) + ((z % 44 === 18 ? -1 : 1) * 1.2), py = terrainHeight(px, z) + 0.035;
+      for (let pudI = 0, z = 18; z < FINISH_Z - 18; pudI++, z += effStep(22)) {
+        const px = roadCenterX(z) + ((pudI % 2 === 0 ? -1 : 1) * 1.2), py = terrainHeight(px, z) + 0.035;
         const rim = new THREE.Mesh(new THREE.CircleGeometry(1.85, 14), mudRimMat);
         rim.rotation.x = -Math.PI / 2; rim.scale.set(0.95, 1.85, 1); rim.position.set(px, py - 0.008, z); worldGroup.add(rim);
         const pm = new THREE.Mesh(new THREE.CircleGeometry(1.25, 14), puddleMat.clone());
@@ -2231,7 +2345,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       }
 
       // REAL 3D Roadside Deer & Cows!
-      for (let z = 14; z < FINISH_Z - 40; z += 48) {
+      for (let z = 14; z < FINISH_Z - 40; z += effStep(48)) {
         const isCow = (z % 96 === 14);
         const proto = isCow ? _cowProto : _deerProto;
         if (!proto) continue;
@@ -2248,7 +2362,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       // Coins
       const coinGeo = new THREE.CylinderGeometry(0.45, 0.45, 0.12, 12); coinGeo.rotateZ(Math.PI / 2);
       const coinMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xca8a04, emissiveIntensity: 0.45, roughness: 0.2, metalness: 0.85 });
-      for (let z = 30; z < FINISH_Z - 20; z += 26) {
+      for (let z = 30; z < FINISH_Z - 20; z += effStep(26)) {
         const cx = roadCenterX(z) + Math.sin(z * 0.08) * 1.5;
         const m = new THREE.Mesh(coinGeo, coinMat); m.position.set(cx, terrainHeight(cx, z) + 1.05, z);
         pickupGroup.add(m); coins.push({ mesh: m, taken: false });
@@ -2278,7 +2392,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       const riverMat = new THREE.MeshStandardMaterial({ map: waterFlowTex, color: 0x22d3ee, roughness: 0.08, metalness: 0.72, transparent: true, opacity: 0.86, emissive: 0x083344, emissiveIntensity: 0.24 });
       window._riverMats.push(riverMat);
       window._rivers = [];
-      [165, 365, 545].forEach((bz, idx) => {
+      BRIDGE_ZS.forEach((bz, idx) => {
         if (bz >= FINISH_Z - 45) return;
         const cx = roadCenterX(bz);
         const yaw = Math.atan(roadCenterDX(bz));
@@ -2371,7 +2485,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       const bulbMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
       const awningMat = new THREE.MeshLambertMaterial({ color: 0xdc2626, side: THREE.DoubleSide });
       const jarColors = [0xf59e0b, 0xef4444, 0x22c55e, 0xeab308];
-      [72, 228, 322, 438, 608].forEach((sz, si) => {
+      SHOP_ZS.forEach((sz, si) => {
         if (sz >= FINISH_Z - 35) return;
         const scx = roadCenterX(sz), sside = (si % 2 === 0) ? 1 : -1;
         const sx = scx + sside * (ROAD_HALF_WIDTH + 3.6);
@@ -2425,7 +2539,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
 
       // Curved guardrails along sharp mountain bends
       const railMat = new THREE.MeshLambertMaterial({ color: 0xe2e8f0 });
-      for (let z = 30; z < FINISH_Z - 25; z += 10) {
+      for (let z = 30; z < FINISH_Z - 25; z += effStep(10)) {
         if (nearBridge(z, 18)) continue;
         const dx = roadCenterDX(z);
         if (Math.abs(dx) < 0.14) continue;
@@ -2442,10 +2556,11 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
 
       // Real GLB Mountain Scene backdrop landmarks framing the valley & finish horizon
       if (_mtnProto) {
+        const mpZ = (base) => Math.round(base * FINISH_Z / 720);
         [
-          { z: 135, side: -1, dist: 58, rot: 0.4, sc: 1.05 },
-          { z: 295, side: 1,  dist: 62, rot: -1.1, sc: 1.15 },
-          { z: 470, side: -1, dist: 60, rot: 2.0, sc: 1.10 },
+          { z: mpZ(135), side: -1, dist: 58, rot: 0.4, sc: 1.05 },
+          { z: mpZ(295), side: 1,  dist: 62, rot: -1.1, sc: 1.15 },
+          { z: mpZ(470), side: -1, dist: 60, rot: 2.0, sc: 1.10 },
           { z: FINISH_Z + 68, side: 0, dist: 0, rot: 0.0, sc: 1.45 }
         ].forEach((mp) => {
           const mg = _mtnProto.clone();
@@ -2474,7 +2589,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       }), 1, 1, false);
       const bendSignMat = new THREE.MeshBasicMaterial({ map: bendSignTex, side: THREE.DoubleSide });
       let prevPoleTop = null;
-      for (let z = 12; z < FINISH_Z - 20; z += 36) {
+      for (let z = 12; z < FINISH_Z - 20; z += effStep(36)) {
         if (nearBridge(z, 19)) { prevPoleTop = null; continue; }
         const pcx = roadCenterX(z), px = pcx + ROAD_HALF_WIDTH + 2.15, py = terrainHeight(px, z);
         const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.14, 7.6, 6), poleMat);
@@ -2490,7 +2605,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
         prevPoleTop = topPt;
       }
       // Dense roadside tropical bushes & shrubs lining both edges
-      for (let z = 6; z < FINISH_Z - 12; z += 7.5) {
+      for (let z = 6; z < FINISH_Z - 12; z += effStep(7.5)) {
         if (nearBridge(z, 16)) continue;
         const bcx = roadCenterX(z);
         for (let s = -1; s <= 1; s += 2) {
@@ -2505,7 +2620,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
         }
       }
       // Roadside yellow Bangla sharp bend warning boards
-      for (let z = 45; z < FINISH_Z - 40; z += 65) {
+      for (let z = 45; z < FINISH_Z - 40; z += effStep(65)) {
         if (nearBridge(z, 18)) continue;
         const dxa = roadCenterDX(z + 22);
         if (Math.abs(dxa) < 0.20) continue;
@@ -2531,6 +2646,22 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
         const dStr = pts.map(([x, h], idx) => `${idx === 0 ? 'M' : 'L'}${x.toFixed(1)},${(29 - ((h - minH) / span) * 22).toFixed(1)}`).join(' ');
         ePath.setAttribute('d', dStr);
         window._elevBounds = { minH, span };
+        const pumpG = document.getElementById('elev-pumps');
+        if (pumpG) {
+          while (pumpG.firstChild) pumpG.removeChild(pumpG.firstChild);
+          const SVGNS = 'http://www.w3.org/2000/svg';
+          for (const pz of PUMP_Z) {
+            if (pz >= FINISH_Z) continue;
+            const c = document.createElementNS(SVGNS, 'circle');
+            c.setAttribute('cx', ((pz / FINISH_Z) * 200).toFixed(1));
+            c.setAttribute('cy', '29');
+            c.setAttribute('r', '1.7');
+            c.setAttribute('fill', '#f87171');
+            c.setAttribute('stroke', '#0c0a09');
+            c.setAttribute('stroke-width', '0.6');
+            pumpG.appendChild(c);
+          }
+        }
       }
 
       // Finish Arch
@@ -2631,8 +2762,8 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
     let ditchFall = null;   // { vy, t, side } — খাদে পড়ে যাওয়ার tumble
     let curGear = 1, dipT = 0;
     let fuelLvl = 100, emptyT = 0, timeMode = false;
-    const PUMP_Z = [110, 250, 420, 600];
     const pumpsUsed = new Set();
+    const cpPassed = new Set();   // checkpoint indexes crossed this run
     const GEAR_UP = [18, 34, 52], GEAR_DOWN = [16, 32, 50];   // km/h thresholds (with hysteresis)
     const _mudP = new THREE.Vector3(), _mudV = new THREE.Vector3();
     let cargo = [];
@@ -2661,7 +2792,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       get bannerTheme() { return currentBannerTheme; }, set bannerTheme(v) { currentBannerTheme = v; },
       get upgLevels() { return upgLevels; }, get qTier() { return qTier; },
       scene, camera, renderer, truckRoot, chassis, worldGroup, cargoWorldGroup,
-      FINISH_Z, ROAD_HALF_WIDTH,
+      get FINISH_Z() { return FINISH_Z; }, ROAD_HALF_WIDTH,
       toast, toBn, clamp, roadCenterX, roadCenterDX, roadHeight, terrainHeight,
       startGame, endGame, resetTruck, initAudio, playTone, playHorn, playThud, playCoin, playWin,
       helperSay, playHelperVoice, spawnP, parseGlbBuffer, saveGarage, renderUpgrades,
@@ -2728,7 +2859,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       document.documentElement.classList.add('playing');
       route = ROUTES[routeKey]; buildWorld(); spawnCargo(); resetTruck(0);
       runStartT = performance.now();
-      fuelLvl = 100; emptyT = 0; pumpsUsed.clear();
+      fuelLvl = 100; emptyT = 0; pumpsUsed.clear(); cpPassed.clear();
       curGear = 1; dipT = 0; mudCd = 0;
       scene.fog.color.set(routeKey === 'sangu' ? 0xa9c7b4 : routeKey === 'thanchi' ? 0xd9c7a6 : routeKey === 'nilgiri' ? 0xbcd3e4 : routeKey === 'srimangal' ? 0xa4b896 : routeKey === 'haor' ? 0xaebfc9 : routeKey === 'coxs' ? 0xd8cbb2 : 0xc4cfc4);
       runCoins = 0; envClock = 0; lastWIdx = -1; lastSpill = -10;
@@ -2746,6 +2877,13 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       if (window.__bbxRunEnd) window.__bbxRunEnd(win, msg);
       document.documentElement.classList.remove('playing');
       gameState = 'ended'; updateEngineAudio(0, 0, 0, false);
+      {
+        const distDone = clamp(truck.pos.z, 0, FINISH_Z);
+        const pctDone = clamp((distDone / FINISH_Z) * 100, 0, 100);
+        const fill = document.getElementById('end-track-fill'); if (fill) fill.style.width = pctDone.toFixed(1) + '%';
+        const dot = document.getElementById('end-track-dot'); if (dot) dot.style.left = pctDone.toFixed(1) + '%';
+        const lbl = document.getElementById('end-track-pct'); if (lbl) lbl.textContent = toBn(Math.round(pctDone)) + '%';
+      }
       const left = cargo.filter((c) => c.attached).length;
       let newRecord = false;
       if (win) {
@@ -2821,22 +2959,25 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
     // === Signpost Menu Drawer & Route Carousel ===
     const ROUTE_ORDER = ['nilachal', 'nilgiri', 'thanchi', 'sangu', 'srimangal', 'haor', 'coxs'];
     const ROUTE_META = {
-      nilachal: { name: 'নীলাচল', dist: '৭২০ মি', km: '০.৭২ কিমি' },
-      nilgiri:  { name: 'নীলগিরি', dist: '৭৮০ মি', km: '০.৭৮ কিমি' },
-      thanchi:  { name: 'থানচি', dist: '৮২০ মি', km: '০.৮২ কিমি' },
-      sangu:    { name: 'সাঙ্গু ভ্যালি', dist: '৭৬০ মি', km: '০.৭৬ কিমি' },
-      srimangal: { name: 'শ্রীমঙ্গল', dist: '৭২০ মি', km: '০.৭২ কিমি' },
-      haor:     { name: 'হাওর পাড়', dist: '৭০০ মি', km: '০.৭০ কিমি' },
-      coxs:     { name: 'কক্সবাজার', dist: '৭২০ মি', km: '০.৭২ কিমি' }
+      nilachal: { name: 'নীলাচল' },
+      nilgiri:  { name: 'নীলগিরি' },
+      thanchi:  { name: 'থানচি' },
+      sangu:    { name: 'সাঙ্গু ভ্যালি' },
+      srimangal: { name: 'শ্রীমঙ্গল' },
+      haor:     { name: 'হাওর পাড়' },
+      coxs:     { name: 'কক্সবাজার' }
     };
+    const toBnFixed = (v, d) => v.toFixed(d).replace(/[0-9]/g, (ch) => String.fromCharCode(0x09E6 + Number(ch)));
     const updateRouteCarousel = (rk) => {
       const m = ROUTE_META[rk] || ROUTE_META.nilachal;
+      applyRouteLength(rk);   // keeps FINISH_Z + HUD total distance in sync with the selection
+      const len = finishForRoute(rk);
       const rn = document.getElementById('menu-route-name');
       const rt = document.getElementById('menu-route-dist-top');
       const rkm = document.getElementById('menu-route-km');
       if (rn) rn.textContent = m.name;
-      if (rt) rt.textContent = m.dist;
-      if (rkm) rkm.textContent = m.km;
+      if (rt) rt.textContent = toBn(len) + ' মি';
+      if (rkm) rkm.textContent = toBnFixed(len / 1000, 2) + ' কিমি';
     };
     const openMenuTab = (tab) => {
       const dr = document.getElementById('menu-drawer');
@@ -2958,7 +3099,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       if (gameState === 'playing') {
         gameState = 'paused'; updateEngineAudio(0, 0, 0, false);
         const pr = document.getElementById('pause-route');
-        if (pr) pr.textContent = (routeKey === 'sangu' ? 'সাঙ্গু রোড' : routeKey === 'thanchi' ? 'থানচি রোড' : routeKey === 'nilgiri' ? 'নীলগিরি রোড' : 'নীলাচল রোড');
+        if (pr) pr.textContent = ((ROUTE_META[routeKey] || ROUTE_META.nilachal).name + ' রোড');
         po.classList.remove('hidden');
       } else if (gameState === 'paused') {
         gameState = 'playing'; po.classList.add('hidden');
@@ -3024,6 +3165,14 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       for (const z of PUMP_Z) {
         if (!pumpsUsed.has(z) && Math.abs(truck.pos.z - z) < 5) {
           pumpsUsed.add(z); fuelLvl = 100; playCoin(); toast('⛽ তেল ভরা হলো!');
+        }
+      }
+      for (const cpx of CHECKPOINT_ZS) {
+        if (!cpPassed.has(cpx) && truck.pos.z >= cpx) {
+          cpPassed.add(cpx);
+          runCoins += 10;
+          playCoin();
+          toast(`✅ চেকপয়েন্ট ${toBn(cpx)} মি! +🪙${toBn(10)}`);
         }
       }
       if (fuelLvl <= 0 && Math.abs(truck.speed) < 0.5) {
@@ -3478,7 +3627,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
 
     const tPos = new THREE.Vector3(), lPos = new THREE.Vector3();
     function updateCamera(dt) {
-      // Sky dome, stars, moon & flare ride with the truck (never left behind at z≈720)
+      // Sky dome, stars, moon & flare ride with the truck (never left behind at the finish line)
       if (window._skyFollow) window._skyFollow.position.copy(truck.pos);
       const _se = clamp(window._sunEl === undefined ? 0.62 : window._sunEl, 0.12, 0.95);
       const _sa = window._sunAz === undefined ? 0.35 : window._sunAz;
