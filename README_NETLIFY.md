@@ -274,3 +274,30 @@
 - node-stub smoke test (`/tmp/phase_b_smoke.js`): boot/প্যানেল রেন্ডার, অর্ডার গ্রহণ→রুট স্যুইচ→Win→payout+XP,
   চ্যাম্পিয়নশিপ রেস আর্মা→rival spawn→Win→pts ২৫, ৮০-ভার্চুয়াল সেকেন্ড সিএনজি লুপ, GPS + vignette টিম — সব pass।
 - ডিপ্লয়-critical paths HTTP 200। ব্রাউজার ভিজ্যুয়াল চেক বাকি (মডেল রি-পেইন্ট %, সিএনজির চোখ, GPS পেজের উপস্থিতি)।
+
+---
+
+## 🆕 v27 আপডেট — Phase C: শব্দ-পরিচয় (Audio Identity)
+
+1. **ডুডু-ডান হর্ন** (`js/sound-v2.js`) — ক্লাসিক BD ট্রাক-হর্ন: A3+C#4 (minor 3rd), দু'টো staccato "টুট-টুট" + লম্বা টেনে "ডান"
+   (০.২২s × ২ + ০.৭৮s); metallic overtone ping সহ। H বোতাম/📢 ক্লিকে বাজে (sound-v2 capture থাকলে শুধু একবার)।
+2. **FM Station ID** (`js/phase-c.js`) — "বান্দরবান FM ৯৮.০" chiptune জিঙ্গেল (mic pre-amp click + G4 airy pad +
+   E5-G5-A5-C6-A5-G5 triangle motif); FM স্টার্ট ক্লিক বা রেডিও প্যানেল খুললে বাজে। Pause-ক্লিকে বাজে না।
+3. **বর্ষার আকাশ** — বৃষ্টির সময় ৯–১৮s অন্তর **thunderclap** (lowpass-sweep noise + sub drop ৪৯→৩৬Hz);
+   FM বন্ধ থাকলে খুব হালকা **বর্ষার ambient pad** (G4+G#4 beating pair, LFO-sweep lowpass, gain ০.০২১)।
+4. **জয় — ঢোল/ধামাল + সানাই + crowd roar** — ২.৫× pitch-envelope "ধা ধি না | না ধা ধি | না" প্যাটার্ন,
+   D4→A4 সানাই lead (sawtooth + bandpass ১২৫০Hz), ১.৭s-এর crowd roar swell (bandpass ২৮০→১২৫০→২৪০Hz)।
+5. **হেলপার ভয়েস — ভূমিধ্বস অ্যালার্ট** — `#bbx-landslide-warn` দেখা দিলে ৩× হুইপলিং সিরেন (৭৪০/৬১৬Hz square, bandpass ১০৫০)
+   + বাংলা TTS: *"ভেঙে পড়ছে পাহাড়! সাবধান ওস্তাদ!"* (৭s throttle)।
+6. **Rival signature horn** — প্রতিদ্বন্দ্বী ট্রাকের F2+A#2 (৪৩.৬৫Hz sub সহ) bass হর্ন; phase-b এর taunt-চার্যে বাজানো হয়।
+   TAUNTS তালিকা ৬→১২ লাইনে বাড়ানো হয়েছে।
+7. **SW** → `bbx-v5-0` (`js/phase-c.js` precache-এ)।
+
+### নতুন ফাইল / পরিবর্তিত
+- `js/phase-c.js` (নতুন), `js/sound-v2.js` (ডুডু-ডান হর্ন), `js/phase-b.js` (Rival sig-হর্ন + ১২ taunt), `index.html` (১ লাইন), `sw.js` (v5-0)।
+
+### যাচাই
+- `node --check` সব JS + extracted inline script — clean।
+- node-stub smoke test (`/tmp/phase_c_smoke.js`): boot, FM-ID on/pause-off, thunder+pad, siren+TTS throttle,
+  dhol+shehnai+roar win jingle, rival horn, mute-silence — সব pass।
+- ⚠️ ব্রাউজারে কান লাগিয়ে চেক বাকি (হর্নের টোন, ঢোলের groove, pad-এর loudness)।

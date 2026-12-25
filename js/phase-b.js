@@ -47,7 +47,7 @@
     { opp: 'হাবিবুল্লাহ', route: 'haor', color: 0x0e7490, pace: 13.0, car: 'ভাটি রকেট' },
     { opp: 'জাহিদুল', route: 'coxs', color: 0x7c3aed, pace: 14.0, car: 'সমুদ্র সম্রাট' }
   ];
-  var TAUNTS = ['ভাইয়া, পারবেন না!', 'পাহাড়ের রাজা আমি!', 'এই রোড আমার চেনা!', 'হর্ন শুনে পিছিয়ে যাবেন না!', 'সমুদ্র পর্যন্ত আমাকে ধরতেই হবে না!', 'আপনাকে দেখলে বাঁকটা চেনা লাগে!'];
+  var TAUNTS = ['ভাইয়া, পারবেন না!', 'পাহাড়ের রাজা আমি!', 'এই রোড আমার চেনা!', 'হর্ন শুনে পিছিয়ে যাবেন না!', 'সমুদ্র পর্যন্ত আমাকে ধরতেই হবে না!', 'বাঁকটা আমার জন্য সৃষ্টি!', 'তেল ছাড়া গাড়ি চলে না, ভাই!', 'এমএস করলে হর্ন লাগবে না!', 'বাজারের খবর রাখেন তো? আমিই বাজার!', 'একটু ফাঁকা দিন, উড়ে যাই!', 'পাহাড়ি বাতাসে উড়তে আছি!', 'হর্ন দিলে রাস্তা ছেড়ে দিতে হয়!'];
   var champ = lsGet(CHAMP_LS, { race: 0, pts: 0, oppPts: 0, results: [], champion: null });
   var champArmed = -1, rival = null, tauntT = 0;
 
@@ -118,7 +118,7 @@
     tauntT -= dt;
     if (tauntT <= 0 && B.state === 'playing') {
       tauntT = rand(15, 24);
-      try { B.playHorn(); } catch (e) {}
+      try { if (window.BBXAudioC && window.BBXAudioC.rivalHorn) window.BBXAudioC.rivalHorn(); else B.playHorn(); } catch (e) {}
       if (B.toast) B.toast('📻 ' + CHAMP_RACES[champArmed].opp + ': "' + pickOne(TAUNTS) + '"');
     }
   }
