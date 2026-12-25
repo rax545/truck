@@ -304,17 +304,25 @@
 
       <!-- Tab: Delivery -->
       <div id="tab-delivery" class="hidden space-y-2 text-xs">
+        <div class="bg-black/40 rounded-lg px-3 py-2">
+          <div class="flex items-center justify-between">
+            <span class="text-amber-200 font-bold">📦 মালপত্র বেছে নাও</span>
+            <span class="text-[8px] text-stone-500">পে-আউট ভিন্ন</span>
+          </div>
+          <div id="cargo-pick" class="grid grid-cols-3 gap-1 mt-1.5"></div>
+          <div id="cargo-note" class="text-[9px] text-stone-400 mt-1">কলা — ১৬ ছড়ি · স্বাভাবিক পে-আউট</div>
+        </div>
         <div class="flex justify-between bg-black/40 rounded-lg px-3 py-2">
           <span class="text-stone-300">মোট কয়েন</span>
           <span id="menu-coins" class="font-bold text-amber-300 tabular-nums">🪙 ০</span>
         </div>
         <div class="flex justify-between bg-black/40 rounded-lg px-3 py-2">
-          <span class="text-stone-300">মালপত্র (কলার ছড়ি)</span>
-          <span class="font-bold text-emerald-300">🍌 ১৬ ছড়ি</span>
+          <span id="cargo-type-label" class="text-stone-300">মালপত্র (কলা)</span>
+          <span id="cargo-type-count" class="font-bold text-emerald-300">🍌 ১৬ ছড়ি</span>
         </div>
         <div class="flex justify-between bg-black/40 rounded-lg px-3 py-2">
           <span class="text-stone-300">কন্ট্রোলস</span>
-          <span class="text-[10px] text-stone-200">WASD • C ক্যামেরা • M রেডিও • L লাইট</span>
+          <span class="text-[10px] text-stone-200">WASD • C ক্যামেরা • M রেডিও • L লাইট • T হাইওয়ে হেল্প</span>
         </div>
         <div class="bg-black/40 rounded-lg px-3 py-2">
           <div class="flex items-center justify-between">
@@ -2231,6 +2239,88 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       return g;
     }
 
+    // চা-বাক্স (CTC) ও তেলের ড্রাম — প্রসিডিউরাল মেশ
+    const teaCrateMat = new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: 0.6 });
+    const teaTopTex = makeTex(makeCanvas(128, 128, (ctx, w, h) => {
+      ctx.fillStyle = '#166534'; ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 6; ctx.strokeRect(8, 8, w - 16, h - 16);
+      ctx.fillStyle = '#fef3c7'; ctx.font = 'bold 44px "Hind Siliguri", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('CTC', w / 2, h / 2 - 12);
+      ctx.fillText('চা', w / 2, h / 2 + 30);
+    }), 1, 1, true);
+    const teaTopMat = new THREE.MeshLambertMaterial({ map: teaTopTex });
+    function makeTeaCrate() {
+      const g = new THREE.Group();
+      const box = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.26, 0.3), teaCrateMat);
+      box.position.y = 0.13; g.add(box);
+      const top = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.26), teaTopMat);
+      top.position.y = 0.265; top.rotation.x = -Math.PI / 2; g.add(top);
+      return g;
+    }
+    const drumBodyMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.42, metalness: 0.35 });
+    const drumBandMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.45, metalness: 0.3 });
+    function makeDrum() {
+      const g = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.175, 0.175, 0.48, 14), drumBodyMat);
+      body.position.y = 0.24; g.add(body);
+      [-0.12, 0.12].forEach((y) => {
+        const band = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.055, 14), drumBandMat);
+        band.position.y = 0.24 + y; g.add(band);
+      });
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.04, 8), drumBandMat);
+      cap.position.set(0.08, 0.49, 0); g.add(cap);
+      return g;
+    }
+    const CARGO_TYPES = {
+      banana: { label: 'মালপত্র (কলা)', count: 16, mult: 1.0, unit: 'ছড়ি', icon: '🍌', note: 'কলা — ১৬ ছড়ি · স্বাভাবিক পে-আউট' },
+      tea:    { label: 'মালপত্র (চা)',  count: 12, mult: 1.35, unit: 'বাক্স', icon: '🟩', note: 'চা-বাক্স — ১২ বাক্স · পে-আউট +৩৫%' },
+      drum:   { label: 'মালপত্র (তেল)', count: 8,  mult: 1.65, unit: 'ড্রাম', icon: '🛢', note: 'তেল ড্রাম — ৮ ড্রাম · পে-আউট +৬৫%' }
+    };
+    let cargoType = 'banana';
+    try { const c = localStorage.getItem('bbx_cargo_v1'); if (c && CARGO_TYPES[c]) cargoType = c; } catch (e) {}
+
+    // ==================== ককপিট স্পিডোমিটার (অ্যানালগ) ====================
+    function drawAnalogGauge(g, kmh, rpm) {
+      const A0 = Math.PI * 0.75, SWEEP = Math.PI * 1.5, CX = 56, CY = 52, R = 44;
+      g.clearRect(0, 0, 256, 96);
+      g.fillStyle = '#09090b'; g.fillRect(0, 0, 256, 96);
+      // ISUZU ব্যাজ
+      g.fillStyle = '#fde68a'; g.font = 'bold 10px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+      g.fillText('ISUZU', 128, 12);
+      // ডায়াল ফেস + বেজেল
+      g.fillStyle = '#0b1220'; g.beginPath(); g.arc(CX, CY, R, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = '#64748b'; g.lineWidth = 3; g.stroke();
+      // রেডলাইন (১১০-১৪০)
+      g.strokeStyle = '#dc2626'; g.lineWidth = 5;
+      g.beginPath(); g.arc(CX, CY, 35, A0 + (110 / 140) * SWEEP, A0 + SWEEP); g.stroke();
+      // টিক মার্ক + সংখ্যা
+      for (let v = 0; v <= 140; v += 10) {
+        const a = A0 + (v / 140) * SWEEP, big = v % 20 === 0;
+        const r0 = big ? 22.5 : 27.5, r1 = 32.5;
+        g.strokeStyle = big ? '#e2e8f0' : '#475569'; g.lineWidth = big ? 2.2 : 1.2;
+        g.beginPath(); g.moveTo(CX + Math.cos(a) * r0, CY + Math.sin(a) * r0); g.lineTo(CX + Math.cos(a) * r1, CY + Math.sin(a) * r1); g.stroke();
+        if (big) { g.fillStyle = '#cbd5e1'; g.font = 'bold 8.5px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(v), CX + Math.cos(a) * 15.5, CY + Math.sin(a) * 15.5); }
+      }
+      // সুই
+      const spdFrac = Math.max(0, Math.min(1, kmh / 140));
+      const na = A0 + spdFrac * SWEEP;
+      g.strokeStyle = '#ef4444'; g.lineWidth = 2.4; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(CX - Math.cos(na) * 5, CY - Math.sin(na) * 5); g.lineTo(CX + Math.cos(na) * 28, CY + Math.sin(na) * 28); g.stroke();
+      g.fillStyle = '#f8fafc'; g.beginPath(); g.arc(CX, CY, 3.4, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#09090b'; g.beginPath(); g.arc(CX, CY, 1.4, 0, Math.PI * 2); g.fill();
+      // ডিজিটাল রিডআউট
+      g.fillStyle = '#fde68a'; g.font = 'bold 12px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+      g.fillText(String(Math.round(kmh)), CX, 90);
+      // ডান পাশে RPM বার
+      g.fillStyle = '#94a3b8'; g.font = 'bold 9px sans-serif'; g.textAlign = 'center';
+      g.fillText('RPM', 176, 20);
+      g.strokeStyle = '#1e293b'; g.lineWidth = 7; g.beginPath(); g.arc(176, 54, 24, 0.75, 2.25 * Math.PI); g.stroke();
+      g.strokeStyle = rpm > 0.82 ? '#ef4444' : '#f59e0b'; g.lineWidth = 7;
+      g.beginPath(); g.arc(176, 54, 24, 0.75, 0.75 + Math.min(1, rpm) * 1.5 * Math.PI); g.stroke();
+      // ডান পাশে গিয়ার/READY সূচক
+      g.fillStyle = '#22c55e'; g.font = 'bold 11px sans-serif'; g.fillText('● READY', 176, 92);
+    }
+
     // ==================== WORLD BUILDER (Bandarban Red Mud Hill Road!) ====================
     let mudZones = [];
     let coins = [], fogWisps = [], puddles = [], swayTrees = [], birds = [], animals = [], rainDrops = null, rainVelArr = null;
@@ -3008,22 +3098,66 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
     window.BBXTickers = window.BBXTickers || [];
     window.__bbxTick = (dt) => { for (const f of window.BBXTickers) { try { f(dt); } catch (e) {} } };
 
+    function makeCargoMesh(i) {
+      if (cargoType === 'tea') return makeTeaCrate();
+      if (cargoType === 'drum') return makeDrum();
+      return makeBananaBunch(i % 3 !== 0);
+    }
     function spawnCargo() {
       cargo.forEach((c) => { if (c.mesh.parent) c.mesh.parent.remove(c.mesh); });
       cargo = [];
-      for (let i = 0; i < 16; i++) {
-        const mesh = makeBananaBunch(i % 3 !== 0);
-        const layer = i < 10 ? 0 : 1;
-        const k = layer === 0 ? i : i - 10;
-        const col = layer === 0 ? k % 2 : k % 2;
+      const ct = CARGO_TYPES[cargoType], total = ct.count;
+      const perLayer = cargoType === 'drum' ? 8 : cargoType === 'tea' ? 8 : 10;
+      for (let i = 0; i < total; i++) {
+        const mesh = makeCargoMesh(i);
+        const layer = i < perLayer ? 0 : 1;
+        const k = layer === 0 ? i : i - perLayer;
+        const col = k % 2;
         const row = Math.floor(k / 2);
-        const lx = (col - 0.5) * 0.64 + (Math.random() - 0.5) * 0.05;
-        const lz = -0.92 - row * 0.35 + (Math.random() - 0.5) * 0.05;
-        const ly = 0.96 + layer * 0.32;
-        mesh.position.set(lx, ly, lz); mesh.scale.setScalar(0.84);
+        let lx, lz, ly, sc;
+        if (cargoType === 'drum') {
+          lx = (col - 0.5) * 0.78 + (Math.random() - 0.5) * 0.05;
+          lz = -0.55 - row * 0.46 + (Math.random() - 0.5) * 0.04;
+          ly = 0.96; sc = 1.0;
+        } else if (cargoType === 'tea') {
+          lx = (col - 0.5) * 0.6 + (Math.random() - 0.5) * 0.05;
+          lz = -0.72 - row * 0.38 + (Math.random() - 0.5) * 0.04;
+          ly = 0.96 + layer * 0.3; sc = 1.0;
+        } else {
+          lx = (col - 0.5) * 0.64 + (Math.random() - 0.5) * 0.05;
+          lz = -0.92 - row * 0.35 + (Math.random() - 0.5) * 0.05;
+          ly = 0.96 + layer * 0.32; sc = 0.84;
+        }
+        mesh.position.set(lx, ly, lz); mesh.scale.setScalar(sc);
         chassis.add(mesh);
         cargo.push({ mesh, attached: true, lx, ly, lz, vx: 0, vz: 0, wp: new THREE.Vector3(), wv: new THREE.Vector3() });
       }
+    }
+    function updateCargoUI() {
+      const ct = CARGO_TYPES[cargoType];
+      const lbl = document.getElementById('cargo-type-label'); if (lbl) lbl.textContent = ct.label;
+      const cnt = document.getElementById('cargo-type-count'); if (cnt) cnt.textContent = `${ct.icon} ${toBn(ct.count)} ${ct.unit}`;
+      const note = document.getElementById('cargo-note'); if (note) note.textContent = ct.note;
+      const wrap = document.getElementById('cargo-pick');
+      if (wrap) Array.from(wrap.children).forEach((c) => c.classList.toggle('on', c.dataset.cargo === cargoType));
+      const hc = document.getElementById('hud-cargo'); if (hc) hc.textContent = `${ct.icon} ${toBn(ct.count)}/${toBn(ct.count)}`;
+    }
+    function buildCargoPicker() {
+      const wrap = document.getElementById('cargo-pick'); if (!wrap || wrap.childElementCount) return;
+      Object.keys(CARGO_TYPES).forEach((key) => {
+        const ct = CARGO_TYPES[key];
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'tmod-chip'; b.dataset.cargo = key;
+        b.innerHTML = `<span class="tmod-ic">${ct.icon}</span><span>${key === 'banana' ? 'কলা' : key === 'tea' ? 'চা-বাক্স' : 'তেল ড্রাম'}</span>`;
+        b.addEventListener('click', () => {
+          cargoType = key;
+          try { localStorage.setItem('bbx_cargo_v1', cargoType); } catch (e) {}
+          updateCargoUI();
+          toast(key === 'banana' ? '🍌 মালপত্র: কলা' : key === 'tea' ? '🫖 মালপত্র: চা-বাক্স (+৩৫% পে-আউট)' : '🛢 মালপত্র: তেল ড্রাম (+৬৫% পে-আউট)');
+        });
+        wrap.appendChild(b);
+      });
+      updateCargoUI();
     }
 
     function resetTruck(zPos = 0) {
@@ -3100,7 +3234,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       let newRecord = false;
       const pohelaBonus = (win && pohelaOn) ? 50 : 0;
       if (win) {
-        totalCoins += Math.round((runCoins + 100 + pohelaBonus) * UPG.cargo); playWin();
+        totalCoins += Math.round((runCoins + 100 * CARGO_TYPES[cargoType].mult + pohelaBonus) * UPG.cargo); playWin();
         const score = Math.max(0, Math.round(truck.pos.z) + runCoins * 10);
         const time = (performance.now() - runStartT) / 1000;
         const all = loadBests(), prev = all[routeKey] || {};
@@ -3119,7 +3253,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       document.getElementById('menu-coins').textContent = `🪙 ${toBn(totalCoins)}`;
       document.getElementById('end-badge').textContent = win ? (newRecord ? 'নতুন রেকর্ড!' : 'ডেলিভারি সম্পন্ন!') : 'মিশন ব্যর্থ';
       document.getElementById('end-title').textContent = win ? `সাবাশ, ওস্তাদ ${driverName}!` : msg;
-      document.getElementById('end-cargo').textContent = `${toBn(left)}/১৬`;
+      { const cc = CARGO_TYPES[cargoType]; document.getElementById('end-cargo').textContent = `${toBn(left)}/${toBn(cc.count)} ${cc.icon}`; }
       document.getElementById('end-coins').textContent = `🪙 ${toBn(runCoins)}`;
       const pohelaEl = document.getElementById('end-pohela');
       if (pohelaEl) { if (pohelaBonus > 0) { pohelaEl.classList.remove('hidden'); pohelaEl.textContent = `🪅 বৈশাখী বোনাস +🪙${toBn(pohelaBonus)}!`; } else pohelaEl.classList.add('hidden'); }
@@ -3141,6 +3275,26 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       if ((e.code === 'KeyP' || e.code === 'Escape') && (gameState === 'playing' || gameState === 'paused')) togglePause();
       if (e.code === 'KeyH') { if (window.__bbxHorn) window.__bbxHorn(); else playHorn(); }
       if (e.code === 'KeyL') { headlightsOn = !headlightsOn; toast(headlightsOn ? '💡 হেডলাইট চালু' : 'হেডলাইট বন্ধ'); }
+      if (e.code === 'KeyT' && gameState === 'playing') {
+        const HELP_COST = 80;
+        if (limpMode) {
+          if (totalCoins >= HELP_COST) {
+            totalCoins -= HELP_COST; engineHeat = 0; limpMode = false; heatWarned = false;
+            try { saveGarage(); } catch (e) {}
+            const mc = document.getElementById('menu-coins'); if (mc) mc.textContent = `🪙 ${toBn(totalCoins)}`;
+            toast('🛻 হাইওয়ে হেল্প এল! ট্রাক টেনে ঠান্ডা ইঞ্জিন দেওয়া হলো -🪙৮০');
+          } else toast('🪙 কয়েন কম! হাইওয়ে হেল্প লাগে 🪙৮০');
+        } else if (tireLvl < 25) {
+          if (totalCoins >= HELP_COST) {
+            totalCoins -= HELP_COST; tireLvl = 100; tireWarned = false;
+            try { localStorage.setItem('bbx_tires_v1', '100'); saveGarage(); } catch (e) {}
+            const mc = document.getElementById('menu-coins'); if (mc) mc.textContent = `🪙 ${toBn(totalCoins)}`;
+            toast('🛻 হাইওয়ে হেল্প: টায়ার বদলে ফুলিয়ে দেওয়া হলো -🪙৮০');
+          } else toast('🪙 কয়েন কম! হাইওয়ে হেল্প লাগে 🪙৮০');
+        } else {
+          toast('🛻 এখন হাইওয়ে হেল্পের দরকার নেই — ইঞ্জিন/টায়ার ঠিক আছে');
+        }
+      }
       if (e.code === 'KeyR' && gameState === 'playing') resetTruck(Math.max(0, truck.pos.z - 2));
     });
     window.addEventListener('keyup', (e) => {
@@ -3253,6 +3407,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       document.querySelectorAll('.route-btn.danger-route').forEach((b) => { b.style.display = dangerFilterOn ? 'none' : ''; });
       dangerToggle.textContent = dangerFilterOn ? '⚠ বিপজ্জনক পাহাড়ি রুট দেখাও' : '⚠ বিপজ্জনক পাহাড়ি রুট লুকাও';
     });
+    buildCargoPicker(); updateCargoUI();
     updateRouteCarousel(routeKey); renderRouteBest();
     // === Route map overlay (হাত আঁকা বান্দরবান মানচিত্র) ===
     const mapOverlay = document.getElementById('map-overlay');
@@ -3711,7 +3866,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
         eDot.setAttribute('cx', (pct * 2.0).toFixed(1));
         eDot.setAttribute('cy', (29 - ((roadHeight(truck.pos.z) - window._elevBounds.minH) / window._elevBounds.span) * 22).toFixed(1));
       }
-      document.getElementById('hud-cargo').textContent = `🍌 ${toBn(activeCargo)}/১৬`;
+      { const cc = CARGO_TYPES[cargoType]; document.getElementById('hud-cargo').textContent = `${cc.icon} ${toBn(activeCargo)}/${toBn(cc.count)}`; }
       {
       const wbx = document.getElementById('hud-wear-box');
       if (wbx) {
@@ -3926,15 +4081,8 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
           window._gaugeT = (window._gaugeT || 0) + dt;
           if (window._gaugeT > 0.1) {
             window._gaugeT = 0;
-            const g = window._gauge.ctx, kmh = Math.abs(truck.speed) * 3.6, rpm = Math.min(1, 0.15 + Math.abs(truck.speed) / 40);
-            g.fillStyle = '#09090b'; g.fillRect(0, 0, 256, 96);
-            g.lineCap = 'round'; g.lineWidth = 6;
-            g.strokeStyle = '#1e293b'; g.beginPath(); g.arc(70, 52, 30, 0.7, 2.4 * Math.PI); g.stroke();
-            g.strokeStyle = '#f59e0b'; g.beginPath(); g.arc(186, 52, 30, 0.7, 0.7 + rpm * 1.7 * Math.PI); g.stroke();
-            g.strokeStyle = '#38bdf8'; g.beginPath(); g.arc(70, 52, 30, 0.7, 0.7 + Math.min(1, kmh / 120) * 1.7 * Math.PI); g.stroke();
-            g.fillStyle = '#fde68a'; g.font = 'bold 22px sans-serif'; g.textAlign = 'center';
-            g.fillText(String(Math.round(kmh)), 70, 60); g.font = 'bold 12px sans-serif'; g.fillText('কিমি/ঘ', 70, 80);
-            g.fillStyle = '#22c55e'; g.font = 'bold 12px sans-serif'; g.fillText('RPM', 186, 60);
+            const kmh = Math.abs(truck.speed) * 3.6, rpm = Math.min(1, 0.15 + Math.abs(truck.speed) / 40);
+            drawAnalogGauge(window._gauge.ctx, kmh, rpm);
             window._gauge.tex.needsUpdate = true;
           }
         }
@@ -3984,11 +4132,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       // Digital gauge cluster texture
       const gaugeC = document.createElement('canvas'); gaugeC.width = 256; gaugeC.height = 96;
       const gctx = gaugeC.getContext('2d');
-      gctx.fillStyle = '#09090b'; gctx.fillRect(0, 0, 256, 96);
-      gctx.strokeStyle = '#38bdf8'; gctx.lineWidth = 4; gctx.beginPath(); gctx.arc(70, 52, 30, 0.7, 2.4 * Math.PI); gctx.stroke();
-      gctx.strokeStyle = '#f59e0b'; gctx.beginPath(); gctx.arc(186, 52, 30, 0.7, 2.4 * Math.PI); gctx.stroke();
-      gctx.fillStyle = '#fde68a'; gctx.font = 'bold 16px sans-serif'; gctx.textAlign = 'center';
-      gctx.fillText('ISUZU', 128, 30); gctx.fillStyle = '#22c55e'; gctx.fillText('● READY', 128, 62);
+      drawAnalogGauge(gctx, 0, 0);
       const gaugeTex = new THREE.CanvasTexture(gaugeC);
       const gauge = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.15), new THREE.MeshBasicMaterial({ map: gaugeTex }));
       gauge.position.set(-0.28, -0.16, -0.58); gauge.rotation.x = -0.22; ck.add(gauge);
@@ -4397,6 +4541,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
   <script src="js/pwa.js"></script>
   <script src="js/phase-a.js"></script>
   <script src="js/phase-b.js"></script>
+  <script src="js/flood.js"></script>
   <script src="js/phase-c.js"></script>
 </body>
 </html>
