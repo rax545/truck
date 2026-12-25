@@ -171,3 +171,45 @@
 - ✅ কোয়ালিটি সিস্টেমের সাথে ইন্টিগ্রেশন: HIGH-এ পূর্ণ ব্লুম (০.৮৫) + গ্রেইন, MID-এ হালকা ব্লুম (০.৪৫) + ন্যূনতম গ্রেইন, LOW-এ পোস্ট-প্রসেসিং সম্পূর্ণ বন্ধ (সরাসরি রেন্ডার) — অটো-ডিগ্রেডও ব্লুম চালু/বন্ধ করে।
 - ✅ তিনটি GLSL শেডার (bright-pass, 9-tap blur, composite) three.js r128-এর সাথে যাচাইকৃত; renderer.outputEncoding sRGB থাকায় কম্পোজিটে হাতে sRGB কনভার্শন করা হয় (render target-এ linear থাকে)।
 - ⚠️ পোস্ট-প্রসেসিং HIGH/MID-এ ~৭টি অতিরিক্ত ড্র-পাস খরচ করে; খুব দুর্বল ফোনে LOW মান বেছে নিলে সবচেয়ে ফাস্ট থাকবে।
+
+---
+
+## 🆕 v2 আপডেট (সব ১০টি ফিচার)
+
+সবগুলো ধাপে ধাপে implement করা হয়েছে:
+
+1. **সাউন্ড v2** (`js/sound-v2.js`) — 3-layer engine (base combustion + intake square + turbo whistle/noise),
+   turbo spool ও wastegate chirp, gear clunk, reverse beep, brake squeal, lateral-slip দিয়ে skid শব্দ,
+   উন্নত truck horn (H বোতাম / 📢), rain patter, গতির সঙ্গে wind rush, bridge-এর কাছে river ambience,
+   jungle birdsong/crickets, helper কথা বললে FM ducking, UI jingles।
+2. **AI Traffic** (`js/traffic.js`) — একই দিকে চলা rival trucks (overtake করলে shoulder-এ সরে যায়),
+   বিপরীত দিক থেকে আসা oncoming trucks, রাতে headlight beams + glow, ধাক্কা লাগলে physics প্রতিক্রিয়া।
+   আসল Isuzu GLB clone করে repaint করা হয় (না পেলে procedural fallback)।
+3. **Police Chase + Speed Camera** (`js/chase.js`) — রাতে বা wanted star থাকলে police pickup lightbar/siren নিয়ে
+   পিছু নেয়; 78 km/h বেশি গতিতে speed camera (z=210/430/610) জরিমানা করে wanted বাড়ায়। ধরা পড়লে মিশন শেষ,
+   দূরে পালালে escape!
+4. **Drift Combo** (`drift-career.js`) — আসল lateral slip মেপে drift চেন সাজাও, multiplier ×5 পর্যন্ত,
+   সোজা হলে bank করে coins পাও।
+5. **Career Ladder** (`drift-career.js` এর মধ্যে) — ১০টি delivery, প্রতিটায় আলাদা cargo type
+   (কলার ছড়ি → মিশ্র পণ্য) ও নির্দিষ্ট route, শেষে 1–5 star rating + coin bonus। ডেলিভারি ট্যাবে progress দেখা যায়।
+6. **Visual Garage** (`js/garage-visual.js`) — ছাদ র্যাকের 4 style swap, side decal (stripes/নাম),
+   paint ও banner theme এবার থেকে save হয়।
+7. **Ghost Replay** (`js/ghost.js`) — প্রতিটি route-এ সেরা রান record হয়ে থাকে; পরের রানে translucent
+   "ভূত" truck তোমার সঙ্গে দৌড়ায় (👻 বোতাম দিয়ে বন্ধ করা যায়)।
+8. **Local Vendor** — Three.js r128 (`vendor/three.min.js`) ও Tailwind static CSS (`vendor/tailwind.css`)
+   এখন local; CDN ছাড়াই চলবে, offline-এও পুরোপুরি কাজ করবে।
+9. **PWA** (`sw.js` + `js/pwa.js`) — service worker app shell cache করে, GLB/mp3 runtime cache-first,
+   install prompt (Android/Chrome) ও iOS guide।
+10. **Netlify** — `netlify.toml` + `_headers`: assets/vendor/js-এ immutable caching,
+    HTML/SW-এ no-cache; GitHub repo Netlify-তে connect করলেই push-এ auto-deploy।
+
+### নতুন ফাইলসমূহ
+- `vendor/three.min.js`, `vendor/tailwind.css`
+- `js/sound-v2.js`, `js/traffic.js`, `js/chase.js`, `js/drift-career.js`, `js/garage-visual.js`, `js/ghost.js`, `js/pwa.js`
+- `sw.js`
+
+### Netlify auto-deploy চালু করা
+1. Netlify dashboard → **Add new site → Import an existing project** → `rax545/truck` বাছাই করো।
+2. Build settings: **Publish directory = `.`**, build command খালি (netlify.toml-এই সেট করা আছে)।
+3. Deploy করো — এরপর `main` branch-এ প্রতিটি push-এ automatic deploy হবে।
+4. (ঐচ্ছিক) Production branch ছাড়া অন্য branch-এর জন্য preview deploysও তৈরি হবে।

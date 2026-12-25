@@ -1,8 +1,54 @@
+# বান্দরবান এক্সপ্রেস — Netlify deployment
+# Auto-deploy: connect this repo (rax545/truck) in Netlify dashboard
+# (Add new site → Import an existing project). Every push to the
+# production branch (main) rebuilds and deploys automatically.
 [build]
+  command = ""
   publish = "."
 
+# Immutable, long-lived caching for static assets (GLB models, audio,
+# vendored libraries and game modules). HTML/SW stay revalidating so
+# updates reach players immediately.
 [[headers]]
   for = "/assets/*.glb"
   [headers.values]
     Content-Type = "model/gltf-binary"
     Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/assets/*.mp3"
+  [headers.values]
+    Content-Type = "audio/mpeg"
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
+
+[[headers]]
+  for = "/vendor/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/js/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Content-Type = "application/javascript"
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/*.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/manifest.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json"
+    Cache-Control = "no-cache"
