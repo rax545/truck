@@ -12,8 +12,8 @@
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
   <link rel="apple-touch-icon" href="assets/icon-192.png" />
   <title>বান্দরবান এক্সপ্রেস — Isuzu D-Max 3D Off-Road</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="stylesheet" href="vendor/tailwind.css" />
+  <script src="vendor/three.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
@@ -1293,7 +1293,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
         engineOsc.frequency.setTargetAtTime(f, t0 + 0.02, 0.09);
       }
     }
-    function onGearShift(dir) { dipT = 0.14; playShiftBlip(dir); }
+    function onGearShift(dir) { dipT = 0.14; playShiftBlip(dir); if (window.__gearHook) window.__gearHook(dir); }
 
     // ==================== INSTANCED ROADSIDE JUNGLE + GPU WIND SWAY ====================
     const JUNGLE_BRIDGES = [165, 365, 545], JUNGLE_SHOPS = [72, 228, 322, 438, 608];
@@ -2356,6 +2356,38 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
     const _mudP = new THREE.Vector3(), _mudV = new THREE.Vector3();
     let cargo = [];
     const truck = { pos: new THREE.Vector3(), yaw: 0, pitch: 0, roll: 0, speed: 0, steer: 0, ax: 0, az: 0 };
+    // ==================== BBX BRIDGE (external modules: sound v2 / traffic / chase / drift / career / garage / ghost) ====================
+    window.BBX = {
+      get state() { return gameState; }, set state(v) { gameState = v; },
+      truck,
+      get input() { return input; },
+      get cargo() { return cargo; },
+      get runCoins() { return runCoins; }, set runCoins(v) { runCoins = v; },
+      get totalCoins() { return totalCoins; }, set totalCoins(v) { totalCoins = v; },
+      get freeMode() { return freeMode; }, get timeMode() { return timeMode; },
+      get routeKey() { return routeKey; }, get route() { return route; },
+      get curGear() { return curGear; }, get fuelLvl() { return fuelLvl; },
+      get runStartT() { return runStartT; },
+      get audioCtx() { return audioCtx; }, get engineOsc() { return engineOsc; },
+      get engineGain() { return engineGain; }, get isMuted() { return isMuted; },
+      get radioGainNode() { return radioGainNode; },
+      get fmPlaying() { return fmPlaying; }, get fmAudio() { return fmAudio; },
+      get helperSpeaking() { return helperSpeaking; },
+      get headlightsOn() { return headlightsOn; },
+      get driverName() { return driverName; },
+      get bannerText() { return currentBannerText; }, set bannerText(v) { currentBannerText = v; },
+      get plateText() { return currentPlateText; }, set plateText(v) { currentPlateText = v; },
+      get bannerTheme() { return currentBannerTheme; }, set bannerTheme(v) { currentBannerTheme = v; },
+      get upgLevels() { return upgLevels; }, get qTier() { return qTier; },
+      scene, camera, renderer, truckRoot, chassis, worldGroup, cargoWorldGroup,
+      FINISH_Z, ROAD_HALF_WIDTH,
+      toast, toBn, clamp, roadCenterX, roadCenterDX, roadHeight, terrainHeight,
+      startGame, endGame, resetTruck, initAudio, playTone, playHorn, playThud, playCoin, playWin,
+      helperSay, playHelperVoice, spawnP, parseGlbBuffer, saveGarage, renderUpgrades,
+      recomputeUpg, buyUpgrade, togglePause, toggleRadio, redrawBanner, redrawPlate
+    };
+    window.BBXTickers = window.BBXTickers || [];
+    window.__bbxTick = (dt) => { for (const f of window.BBXTickers) { try { f(dt); } catch (e) {} } };
 
     function spawnCargo() {
       cargo.forEach((c) => { if (c.mesh.parent) c.mesh.parent.remove(c.mesh); });
@@ -2424,9 +2456,11 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       document.getElementById('end-overlay').classList.add('hidden');
       document.getElementById('hud').classList.remove('hidden');
       initAudio(); toast('বান্দরবান এক্সপ্রেস শুরু! সাবধানে চালাও');
+      if (window.__bbxRunStart) window.__bbxRunStart();
     }
 
     function endGame(win, msg) {
+      if (window.__bbxRunEnd) window.__bbxRunEnd(win, msg);
       document.documentElement.classList.remove('playing');
       gameState = 'ended'; updateEngineAudio(0, 0, 0, false);
       const left = cargo.filter((c) => c.attached).length;
@@ -3474,6 +3508,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       rafId = requestAnimationFrame(loop);
       const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
       step(dt); stepAmbience(dt); updateCamera(dt);
+      if (window.__bbxTick) window.__bbxTick(dt);
       windU.value = performance.now() * 0.001;
       if (loopStartT === null) loopStartT = now;
       if (dt > 0 && now - loopStartT > 4000) {
@@ -3601,5 +3636,12 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
     });
   })();
   </script>
+  <script src="js/sound-v2.js"></script>
+  <script src="js/traffic.js"></script>
+  <script src="js/chase.js"></script>
+  <script src="js/drift-career.js"></script>
+  <script src="js/garage-visual.js"></script>
+  <script src="js/ghost.js"></script>
+  <script src="js/pwa.js"></script>
 </body>
 </html>
