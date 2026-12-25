@@ -295,6 +295,14 @@
           <span class="text-stone-300">কন্ট্রোলস</span>
           <span class="text-[10px] text-stone-200">WASD • C ক্যামেরা • M রেডিও • L লাইট</span>
         </div>
+        <div class="bg-black/40 rounded-lg px-3 py-2">
+          <div class="flex items-center justify-between">
+            <span class="text-amber-200 font-bold">🏆 রুটের সেরা ৫ রান</span>
+            <span id="lb-route-name" class="text-[10px] text-stone-400">নীলাচল</span>
+          </div>
+          <ol id="route-top-list" class="mt-1.5 space-y-1 text-[11px]"></ol>
+          <div class="text-[9px] text-stone-500 mt-1">প্রতিটি রুট আলাদাভাবে সাজানো হয় • স্কোর = দূরত্ব + কয়েন×১০</div>
+        </div>
       </div>
     </div>
 
@@ -323,6 +331,15 @@
         </div>
       </div>
 
+      <div class="mt-3 bg-black/30 rounded-xl p-2.5 border border-pink-400/25">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div class="text-[11px] font-bold text-pink-300">🪅 পহেলা বৈশাখ উৎসব</div>
+            <div class="text-[9px] text-stone-400">জিতলে বৈশাখী বোনাস +🪙৫০</div>
+          </div>
+          <button id="btn-pohela" type="button" aria-pressed="true" class="px-3 py-1.5 rounded-lg bg-pink-500/80 border-2 border-pink-300 text-[11px] font-bold cursor-pointer">উৎসব চালু</button>
+        </div>
+      </div>
       <div class="mt-3 bg-black/30 rounded-xl p-2.5 border border-white/10">
         <div class="text-[11px] font-bold text-amber-200 mb-1.5">🌦️ আবহাওয়া</div>
         <div class="grid grid-cols-4 gap-1.5">
@@ -646,6 +663,7 @@
         </div>
       </div>
       <div class="flex flex-col gap-2 mt-4">
+        <div id="end-pohela" class="hidden mt-2 text-[12px] font-bold text-pink-300 bg-pink-500/10 border border-pink-400/30 rounded-lg py-1.5">🪅 বৈশাখী বোনাস +🪙৫০!</div>
         <div class="mt-3 text-left">
           <div class="flex items-center justify-between text-[9px] text-stone-400 mb-1"><span>রুট অগ্রগতি</span><span id="end-track-pct" class="tabular-nums">০%</span></div>
           <div class="relative h-2 rounded-full bg-white/10">
@@ -790,11 +808,31 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       list.sort((a, b) => b.score - a.score);
       t[k] = list.slice(0, 5); saveTop(t);
     }
+    const MEDALS = ['🥇', '🥈', '🥉'];
+    function renderLeaderboard(key) {
+      const k = key || routeKey;
+      const list = document.getElementById('route-top-list'); if (!list) return;
+      const nameEl = document.getElementById('lb-route-name');
+      if (nameEl) nameEl.textContent = (ROUTES[k] && ROUTES[k].name) || k;
+      const rows = loadTop()[k] || [];
+      if (!rows.length) {
+        list.innerHTML = '<li class="text-stone-400 text-center py-2">এখনো কোনো রেকর্ড নেই — প্রথম রান করো! 🍌</li>';
+        return;
+      }
+      list.innerHTML = rows.map((e, i) => {
+        const medal = MEDALS[i] || `${toBn(i + 1)}.`;
+        const t = e.time ? String(Number(e.time).toFixed(1)).replace(/[0-9]/g, (ch) => String.fromCharCode(0x09E6 + Number(ch))) + ' সে' : '—';
+        const tone = i === 0 ? 'text-amber-300' : i === 1 ? 'text-stone-200' : i === 2 ? 'text-orange-300' : 'text-stone-300';
+        return `<li class="flex items-center justify-between gap-2 bg-white/5 rounded-md px-2 py-1"><span class="${tone} font-bold">${medal} স্কোর ${toBn(e.score)}</span><span class="text-stone-400 tabular-nums">⏱ ${t}</span></li>`;
+      }).join('');
+    }
     function renderRouteBest(key) {
-      const k = key || routeKey, el = document.getElementById('route-best'); if (!el) return;
-      const b = loadBests()[k];
-      const top = (loadTop()[k] || []).map((e, i) => `${toBn(i + 1)}. ${toBn(e.score)}`).join('  ');
-      el.textContent = b ? `সেরা স্কোর: ${toBn(b.score)} · সেরা সময়: ${b.time ? toBn(b.time.toFixed(1)) + ' সে' : '—'}${top ? ' · শীর্ষ ৫: ' + top : ''}` : 'এই রুটে এখনো রেকর্ড নেই';
+      const k = key || routeKey, el = document.getElementById('route-best'); if (el) {
+        const b = loadBests()[k];
+        const top = (loadTop()[k] || []).map((e, i) => `${toBn(i + 1)}. ${toBn(e.score)}`).join('  ');
+        el.textContent = b ? `সেরা স্কোর: ${toBn(b.score)} · সেরা সময়: ${b.time ? toBn(b.time.toFixed(1)) + ' সে' : '—'}${top ? ' · শীর্ষ ৫: ' + top : ''}` : 'এই রুটে এখনো রেকর্ড নেই';
+      }
+      renderLeaderboard(k);
     }
     let route = ROUTES.nilachal;
 
@@ -1739,6 +1777,101 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       roadMat = null; roadTextures = [];
     }
 
+    // ============ ভূমিধ্বস / পাথর পড়া জোন (শুধু বিপজ্জনক রুট: থানচি, সাঙ্গু) ============
+    function computeRockZones(f) {
+      const zones = [];
+      const bad = (zz, pad) =>
+        BRIDGE_ZS.some((b) => Math.abs(zz - b) < pad) ||
+        PUMP_Z.some((p) => Math.abs(zz - p) < pad) ||
+        SHOP_ZS.some((s) => Math.abs(zz - s) < pad) ||
+        CHECKPOINT_ZS.some((c) => Math.abs(zz - c) < pad);
+      for (const frac of [0.36, 0.58, 0.79]) {
+        let z0 = Math.round(f * frac);
+        const badAny = (zz, pad) => bad(zz, pad) || bad(zz + 22, pad);
+        while (badAny(z0, 26) && z0 < f * frac + 160) z0 += 25;
+        if (badAny(z0, 26)) continue;
+        if (zones.some((p) => z0 < p.z1 + 30)) continue;   // জোন একে অপরের গায়ে না বসতে
+        zones.push({ z0, z1: z0 + 22, warned: false, counted: false, hit: false, nextFall: 1.2 + Math.random() * 1.5 });
+      }
+      return zones;
+    }
+    function buildRockZones() {
+      if (!ROCK_ZONES.length) return;
+      const warnTex = makeTex(makeCanvas(256, 128, (ctx, w, h) => {
+        ctx.fillStyle = '#facc15'; ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = '#111827'; ctx.lineWidth = 10; ctx.strokeRect(5, 5, w - 10, h - 10);
+        ctx.fillStyle = '#111827'; ctx.font = 'bold 34px "Hind Siliguri", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('⚠ পাথর পড়া', w / 2, h / 2 - 18);
+        ctx.fillText('এলাকা', w / 2, h / 2 + 22);
+      }), 1, 1, false);
+      const warnMat = new THREE.MeshBasicMaterial({ map: warnTex, side: THREE.DoubleSide });
+      const postMat = new THREE.MeshLambertMaterial({ color: 0x78350f });
+      for (const zone of ROCK_ZONES) {
+        const wz = zone.z0 - 45;
+        const cx = roadCenterX(wz), sx = cx + ROAD_HALF_WIDTH + 1.35, sy = terrainHeight(sx, wz);
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 2.9, 6), postMat);
+        post.position.set(sx, sy + 1.45, wz); worldGroup.add(post);
+        const board = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 1.15), warnMat);
+        board.position.set(sx, sy + 3.1, wz); board.rotation.y = 0.28; worldGroup.add(board);
+        // zone entry chevrons (red-white posts, no colliders)
+        for (const sideSign of [-1, 1]) {
+          const px = roadCenterX(zone.z0) + sideSign * (ROAD_HALF_WIDTH + 0.7);
+          const py = terrainHeight(px, zone.z0);
+          const chev = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 1.5, 6), new THREE.MeshLambertMaterial({ color: sideSign > 0 ? 0xef4444 : 0xf8fafc }));
+          chev.position.set(px, py + 0.75, zone.z0); worldGroup.add(chev);
+        }
+      }
+    }
+    function spawnRockfall(zone) {
+      const z = zone.z0 + Math.random() * (zone.z1 - zone.z0);
+      const x = roadCenterX(z) + (Math.random() - 0.5) * ROAD_HALF_WIDTH * 1.35;
+      const mesh = new THREE.Mesh(new THREE.DodecahedronGeometry(0.55 + Math.random() * 0.35, 0), new THREE.MeshStandardMaterial({ color: 0x57534e, roughness: 0.9 }));
+      mesh.position.set(x, terrainHeight(x, z) + 9 + Math.random() * 5, z);
+      worldGroup.add(mesh);
+      rockFalls.push({ mesh, vy: -2 - Math.random() * 2, spin: 2 + Math.random() * 3, landed: false, zone });
+    }
+    function updateRockfalls(dt) {
+      if (!ROCK_ZONES.length) return;
+      const pz = truck.pos.z;
+      for (const zone of ROCK_ZONES) {
+        if (!zone.warned && pz > zone.z0 - 45 && gameState === 'playing') { zone.warned = true; toast('⚠️ সামনে পাথর পড়া এলাকা! আস্তে চালাও'); }
+        if (pz > zone.z0 - 30 && pz < zone.z1 + 40) {
+          zone.nextFall -= dt;
+          if (zone.nextFall <= 0 && rockFalls.length < 7 && gameState === 'playing') {
+            zone.nextFall = 1.4 + Math.random() * 1.8;
+            spawnRockfall(zone);
+          }
+        }
+        if (!zone.counted && pz > zone.z1) {
+          zone.counted = true;
+          if (!zone.hit && gameState === 'playing') { runCoins += 15; playCoin(); toast('🪨 পাথর এড়িয়েছো! +🪙১৫'); }
+        }
+      }
+      for (let i = rockFalls.length - 1; i >= 0; i--) {
+        const r = rockFalls[i];
+        if (r.landed) continue;
+        r.vy -= 24 * dt;
+        r.mesh.position.y += r.vy * dt;
+        r.mesh.rotation.x += r.spin * dt;
+        r.mesh.rotation.z += r.spin * 0.7 * dt;
+        const gy = terrainHeight(r.mesh.position.x, r.mesh.position.z) + 0.38;
+        if (r.mesh.position.y <= gy) {
+          r.mesh.position.y = gy;
+          r.landed = true;
+          playThud();
+          window._colliders.push({ x: r.mesh.position.x, z: r.mesh.position.z, r: 0.72, kind: 'rock', rock: true });
+          spawnP(r.mesh.position.clone(), new THREE.Vector3((Math.random() - 0.5) * 3, 2.6, (Math.random() - 0.5) * 3), 0x8a5a3a, 0.6, { grav: 11, scale: 0.55, opacity: 0.9, grow: 0.5 });
+          if (Math.abs(truck.pos.x - r.mesh.position.x) < 1.9 && Math.abs(truck.pos.z - r.mesh.position.z) < 2.6) {
+            truck.speed *= 0.35;
+            window._hitShake = 0.7;
+            playThud();
+            toast('🪨 পাথর পড়ল উপর! গতি কমে গেল!');
+            r.zone.hit = true;
+          }
+        }
+      }
+    }
+
     // Checkpoint gantries every ~500 m — white/red poles + striped banner, NO colliders (can never trap the truck)
     function buildCheckpoints() {
       if (!CHECKPOINT_ZS.length) return;
@@ -2086,6 +2219,8 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       SHOP_ZS = computeShops(FINISH_Z, BRIDGE_ZS, PUMP_Z);
       CHECKPOINT_ZS = computeCheckpoints(FINISH_Z, BRIDGE_ZS, PUMP_Z, SHOP_ZS);
       MUD_RANGES = computeMudRanges(BRIDGE_ZS, PUMP_Z, SHOP_ZS);
+      ROCK_ZONES = (routeKey === 'thanchi' || routeKey === 'sangu') ? computeRockZones(FINISH_Z) : [];
+      rockFalls = [];
       cpPassed.clear();
 
       // Layered misty distant hill silhouettes — near → far, hazier with distance
@@ -2327,6 +2462,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       buildRoad();
       buildPumps();
       buildCheckpoints();
+      buildRockZones();
       buildJungle();
       // Wildflower patches along the roadside (one instanced mesh = cheap)
       (function addWildflowers() {
@@ -2792,6 +2928,17 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
     let fuelLvl = 100, emptyT = 0, timeMode = false;
     const pumpsUsed = new Set();
     const cpPassed = new Set();   // checkpoint indexes crossed this run
+    let ROCK_ZONES = [], rockFalls = [];   //পাথর পড়া hazard (থানচি/সাঙ্গু)
+    let pohelaOn = true;
+    try { pohelaOn = (localStorage.getItem('bbx_pohela_v1') || 'on') === 'on'; } catch (e) {}
+    function updatePohelaBtn() {
+      const b = document.getElementById('btn-pohela'); if (!b) return;
+      b.textContent = pohelaOn ? 'উৎসব চালু' : 'উৎসব বন্ধ';
+      b.setAttribute('aria-pressed', pohelaOn ? 'true' : 'false');
+      b.className = pohelaOn
+        ? 'px-3 py-1.5 rounded-lg bg-pink-500/80 border-2 border-pink-300 text-[11px] font-bold cursor-pointer'
+        : 'px-3 py-1.5 rounded-lg bg-white/10 border-2 border-transparent text-[11px] font-bold cursor-pointer text-stone-300';
+    }
     const GEAR_UP = [18, 34, 52], GEAR_DOWN = [16, 32, 50];   // km/h thresholds (with hysteresis)
     const _mudP = new THREE.Vector3(), _mudV = new THREE.Vector3();
     let cargo = [];
@@ -2890,6 +3037,10 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       fuelLvl = 100; emptyT = 0; pumpsUsed.clear(); cpPassed.clear();
       curGear = 1; dipT = 0; mudCd = 0;
       scene.fog.color.set(routeKey === 'sangu' ? 0xa9c7b4 : routeKey === 'thanchi' ? 0xd9c7a6 : routeKey === 'nilgiri' ? 0xbcd3e4 : routeKey === 'srimangal' ? 0xa4b896 : routeKey === 'haor' ? 0xaebfc9 : routeKey === 'coxs' ? 0xd8cbb2 : 0xc4cfc4);
+      for (const r of rockFalls) worldGroup.remove(r.mesh);
+      rockFalls = [];
+      if (window._colliders) window._colliders = window._colliders.filter((c) => !c.rock);
+      for (const z of ROCK_ZONES) { z.warned = false; z.counted = false; z.hit = false; z.nextFall = 1.2 + Math.random() * 1.5; }
       runCoins = 0; envClock = 0; lastWIdx = -1; lastSpill = -10;
       gameState = 'playing';
       document.getElementById('hud-route').textContent = route.name;
@@ -2914,8 +3065,9 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       }
       const left = cargo.filter((c) => c.attached).length;
       let newRecord = false;
+      const pohelaBonus = (win && pohelaOn) ? 50 : 0;
       if (win) {
-        totalCoins += Math.round((runCoins + 100) * UPG.cargo); playWin();
+        totalCoins += Math.round((runCoins + 100 + pohelaBonus) * UPG.cargo); playWin();
         const score = Math.max(0, Math.round(truck.pos.z) + runCoins * 10);
         const time = (performance.now() - runStartT) / 1000;
         const all = loadBests(), prev = all[routeKey] || {};
@@ -2935,6 +3087,8 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       document.getElementById('end-title').textContent = win ? `সাবাশ, ওস্তাদ ${driverName}!` : msg;
       document.getElementById('end-cargo').textContent = `${toBn(left)}/১৬`;
       document.getElementById('end-coins').textContent = `🪙 ${toBn(runCoins)}`;
+      const pohelaEl = document.getElementById('end-pohela');
+      if (pohelaEl) { if (pohelaBonus > 0) { pohelaEl.classList.remove('hidden'); pohelaEl.textContent = `🪅 বৈশাখী বোনাস +🪙${toBn(pohelaBonus)}!`; } else pohelaEl.classList.add('hidden'); }
       document.getElementById('hud').classList.add('hidden');
       document.getElementById('end-overlay').classList.remove('hidden');
     }
@@ -3028,7 +3182,17 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
     document.getElementById('sign-race').addEventListener('click', () => openMenuTab(null));
     document.getElementById('sign-route').addEventListener('click', () => openMenuTab('route'));
     document.getElementById('sign-garage').addEventListener('click', () => openMenuTab('garage'));
-    document.getElementById('sign-delivery').addEventListener('click', () => openMenuTab('delivery'));
+    document.getElementById('sign-delivery').addEventListener('click', () => { openMenuTab('delivery'); renderLeaderboard(); });
+    {
+      const pb = document.getElementById('btn-pohela');
+      if (pb) pb.addEventListener('click', () => {
+        pohelaOn = !pohelaOn;
+        try { localStorage.setItem('bbx_pohela_v1', pohelaOn ? 'on' : 'off'); } catch (e) {}
+        updatePohelaBtn();
+        toast(pohelaOn ? '🪅 পহেলা বৈশাখ উৎসব চালু — জিতলে +🪙৫০' : 'পহেলা বৈশাখ উৎসব বন্ধ');
+      });
+      updatePohelaBtn();
+    }
     document.getElementById('drawer-close').addEventListener('click', () => openMenuTab(null));
     document.getElementById('menu-top-coins').addEventListener('click', () => openMenuTab('delivery'));
     document.getElementById('menu-top-route').addEventListener('click', () => openMenuTab('route'));
@@ -3212,6 +3376,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
           toast(`✅ চেকপয়েন্ট ${toBn(cpx)} মি! +🪙${toBn(10)}`);
         }
       }
+      updateRockfalls(dt);
       if (fuelLvl <= 0 && Math.abs(truck.speed) < 0.5) {
         emptyT += dt;
         if (emptyT > 5 && !freeMode) endGame(false, 'তেল ফুরিয়ে গেছে!');
@@ -3222,6 +3387,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
         if (truck.pos.z >= mz.z0 && truck.pos.z <= mz.z1 && Math.abs(truck.pos.x - roadCenterX(truck.pos.z)) < ROAD_HALF_WIDTH) { inMud = true; break; }
       }
       const mudK = inMud ? 0.8 : 1;
+      const rainK = (window._isRain && !(window._bridgeZones && window._bridgeZones.some((b) => truck.pos.z >= b.zMin && truck.pos.z <= b.zMax))) ? 0.82 : 1;   // wet road = less grip (not on bridges)
       // automatic 4-speed gearbox with hysteresis
       const kmhNow = Math.abs(truck.speed) * 3.6;
       if (truck.speed >= -0.5) {
@@ -3233,13 +3399,13 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       if (window._tlLensMat) window._tlLensMat.color.setHex(br ? 0xff6b6b : 0xff2222);
 
       let accel = th * (bst ? 12.2 : 8.2) * UPG.engine * mudK * gearK;
-      if (br) accel -= (truck.speed > 0.5 ? 14.5 : 5.5) * UPG.brake;
+      if (br) accel -= (truck.speed > 0.5 ? 14.5 : 5.5) * UPG.brake * rainK;
       accel -= 9.81 * slopeSin * 0.65 * UPG.susp * UPG.tyre;
       accel -= truck.speed * 0.42;
 
       const prevSpd = truck.speed;
       truck.speed = clamp(truck.speed + accel * dt, -7.5, (bst ? 26 : 20.5) * UPG.top * mudK);
-      const turnRate = (truck.speed / 3.2) * Math.tan(truck.steer) * UPG.steer * (inMud ? 0.72 : 1);
+      const turnRate = (truck.speed / 3.2) * Math.tan(truck.steer) * UPG.steer * (inMud ? 0.72 : 1) * rainK;
       truck.yaw += turnRate * dt;
       truck.pos.x += Math.sin(truck.yaw) * truck.speed * dt;
       truck.pos.z += Math.cos(truck.yaw) * truck.speed * dt;
@@ -3581,6 +3747,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       if (wIdx !== lastWIdx) {
         lastWIdx = wIdx;
         document.getElementById('hud-weather').textContent = (weatherMode === 'storm') ? '⛈️ ঝড়' : ['☀️ সকাল', '🌤️ দুপুর', '🌇 গোধূলি', '🌙 রাত', '🌧️ বৃষ্টি'][wIdx];
+        if (wIdx === 4 && gameState === 'playing') toast('🌧️ বৃষ্টি — রাস্তা পিচ্ছিল! সাবধানে চালাও');
       }
       const isRain = wIdx === 4, isNight = wIdx === 3, isSunset = wIdx === 2, isNoon = wIdx === 1;
       // ---- Advanced day/night grade: moving sun, stars, moon, flare, wet road ----
