@@ -236,6 +236,7 @@
             <div class="text-[10px] text-stone-300">সমুদ্র সৈকত · নারিকেল বন</div>
           </button>
         </div>
+        <button id="btn-open-map" type="button" class="w-full py-1.5 rounded-xl border border-amber-400/40 bg-amber-400/10 hover:bg-amber-400/20 text-amber-200 text-[11px] font-bold cursor-pointer transition-colors">🗺 সম্পূর্ণ রুট মানচিত্র দেখো</button>
       </div>
 
       <!-- Tab: Garage / Customizer -->
@@ -364,11 +365,27 @@
           </div>
           <span class="text-stone-400 tabular-nums">৭২০ মি</span>
         </div>
-        <!-- Live Route Elevation Profile (like Paharer Racer video) -->
+        <!-- Route Map: live SVG profile with pump markers (পিক সামনে কেমন?) -->
         <div class="hud-pill rounded-lg px-2 py-1 w-52 sm:w-64">
-          <svg id="elev-svg" viewBox="0 0 200 28" class="w-full h-7 overflow-visible">
-            <path id="elev-path" d="M0,22 L200,22" fill="none" stroke="#ef4444" stroke-width="2.2" stroke-linecap="round"/>
-            <circle id="elev-dot" cx="0" cy="22" r="3.6" fill="#fde047" stroke="#1c1917" stroke-width="1.2"/>
+          <div class="flex items-center justify-between px-0.5">
+            <span id="elev-route-name" class="text-[8px] text-emerald-200/90 font-bold tracking-widest">⬆ রুট ম্যাপ</span>
+            <span class="text-[8px] text-red-300/80 font-black tracking-widest animate-pulse">● LIVE</span>
+          </div>
+          <svg id="elev-svg" viewBox="0 0 200 34" class="w-full h-9 overflow-visible">
+            <defs>
+              <linearGradient id="elev-grad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#34d399"/><stop offset="0.45" stop-color="#fbbf24"/><stop offset="1" stop-color="#ef4444"/>
+              </linearGradient>
+            </defs>
+            <path d="M0,12 H200 M0,22 H200" stroke="rgba(255,255,255,0.10)" stroke-width="0.6" stroke-dasharray="2 3"/>
+            <path id="elev-path" d="M0,29 L200,29" fill="none" stroke="url(#elev-grad)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+            <circle cx="30.6" cy="29" r="1.7" fill="#f87171" stroke="#0c0a09" stroke-width="0.6"/>
+            <circle cx="69.4" cy="29" r="1.7" fill="#f87171" stroke="#0c0a09" stroke-width="0.6"/>
+            <circle cx="116.7" cy="29" r="1.7" fill="#f87171" stroke="#0c0a09" stroke-width="0.6"/>
+            <circle cx="166.7" cy="29" r="1.7" fill="#f87171" stroke="#0c0a09" stroke-width="0.6"/>
+            <circle id="elev-start" cx="2.2" cy="29" r="2.1" fill="#34d399" stroke="#0c0a09" stroke-width="0.8"/>
+            <text id="elev-flag" x="197" y="10.5" font-size="8.5" text-anchor="end" fill="#fde047">🏁</text>
+            <circle id="elev-dot" cx="0" cy="29" r="4" fill="#fde047" stroke="#1c1917" stroke-width="1.3"/>
           </svg>
         </div>
       </div>
@@ -448,6 +465,114 @@
     <div class="flex items-center gap-2 mt-1.5">
       <span class="text-[10px]">🔊</span>
       <input id="fm-vol" type="range" min="0" max="1" step="0.05" value="0.75" class="flex-1 accent-amber-400 h-1 cursor-pointer" />
+    </div>
+  </div>
+
+
+  <!-- Route Map Overlay — হাতের আঁকা বান্দরবান জেলার মানচিত্র -->
+  <div id="map-overlay" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/70 backdrop-blur-sm">
+    <div class="rounded-2xl w-full max-w-sm sm:max-w-md overflow-hidden" style="background:linear-gradient(160deg,#f8eedb 0%,#eddcb9 52%,#d9c294 100%);box-shadow:0 24px 60px rgba(0,0,0,.6), inset 0 0 90px rgba(122,84,38,.4);border:3px solid #7c5a34">
+      <div class="flex items-center justify-between px-3.5 pt-2.5 pb-1">
+        <div>
+          <div class="text-[8px] font-bold tracking-[0.22em] text-[#8a6a3f]">হস্তলিখিত পান্ডুলিপি · ১৩২৮ বঙ্গাব্দ</div>
+          <h3 class="text-lg font-black text-[#3d2b16] leading-tight">বান্দরবান জেলা<br/><span class="text-[11px] tracking-wide text-[#6b4c26]">রুট মানচিত্র ও দূরত্ব</span></h3>
+        </div>
+        <button id="btn-close-map" type="button" aria-label="বন্ধ করো" class="w-8 h-8 rounded-full font-black text-[#3d2b16] cursor-pointer shrink-0" style="background:rgba(124,90,52,.2);border:1.5px solid rgba(61,43,22,.4)">✕</button>
+      </div>
+      <svg id="map-svg" viewBox="0 0 320 312" class="w-full block select-none" style="max-height:62vh">
+        <defs>
+          <radialGradient id="parchment-hi" cx="0.5" cy="0.38" r="0.9">
+            <stop offset="0" stop-color="#fdf6e0"/><stop offset="0.6" stop-color="#efdfba"/><stop offset="1" stop-color="#d3b87e"/>
+          </radialGradient>
+          <linearGradient id="sea-grad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#9cc8e2"/><stop offset="1" stop-color="#4e88ad"/>
+          </linearGradient>
+        </defs>
+        <rect x="0" y="0" width="320" height="312" fill="url(#parchment-hi)"/>
+        <rect x="4" y="4" width="312" height="304" fill="none" stroke="#7c5a34" stroke-width="3.4"/>
+        <rect x="10" y="10" width="300" height="292" fill="none" stroke="#7c5a34" stroke-width="0.9" opacity="0.65"/>
+        <!-- faint chart grid -->
+        <path d="M60,10 V302 M120,10 V302 M180,10 V302 M240,10 V302 M10,80 H310 M10,160 H310 M10,240 H310" stroke="#6b4c26" stroke-width="0.55" stroke-dasharray="2.5 4" opacity="0.28"/>
+        <!-- sea (বঙ্গোপসাগর) bottom-right -->
+        <path d="M236,312 L320,312 L320,206 Q292,208 262,226 Q238,242 236,262 Z" fill="url(#sea-grad)" opacity="0.9"/>
+        <path d="M254,262 q10,-5 20,0 q10,5 20,0 M262,282 q10,-5 20,0 q10,5 20,0 M250,300 q10,-5 20,0 q10,5 20,0" stroke="#eaf6fc" stroke-width="1.6" fill="none" opacity="0.85"/>
+        <text x="279" y="240" font-size="9" font-style="italic" fill="#1d4e63" font-family="'Hind Siliguri',sans-serif" text-anchor="middle">বঙ্গোপসাগর</text>
+        <!-- Sangu river -->
+        <path d="M26,12 C64,52 46,92 84,124 C116,152 128,176 152,204 C176,232 226,244 262,300" fill="none" stroke="#3d7ea6" stroke-width="9" opacity="0.8" stroke-linecap="round"/>
+        <path d="M26,12 C64,52 46,92 84,124 C116,152 128,176 152,204 C176,232 226,244 262,300" fill="none" stroke="#a5d8ef" stroke-width="2.4" opacity="0.75" stroke-linecap="round" stroke-dasharray="6 9"/>
+        <text x="112" y="146" font-size="8.5" fill="#1d4e63" font-family="'Hind Siliguri',sans-serif" transform="rotate(38 112 146)">সাঙ্গু নদী</text>
+        <!-- hill clusters (পর্বতশ্রেণি) -->
+        <path d="M28,108 L48,74 L68,108 Z M52,116 L74,80 L96,116 Z M96,120 L114,88 L132,120 Z" fill="#a08d5e" stroke="#4f4023" stroke-width="1.1" opacity="0.9"/>
+        <path d="M40,84 L48,74 L56,84 Z M66,92 L74,80 L82,92 Z" fill="#d8cd9a" opacity="0.8"/>
+        <path d="M196,66 L214,38 L232,66 Z M220,74 L240,44 L260,74 Z" fill="#a08d5e" stroke="#4f4023" stroke-width="1.1" opacity="0.9"/>
+        <path d="M207,50 L214,38 L221,50 Z" fill="#d8cd9a" opacity="0.8"/>
+        <!-- trees -->
+        <path d="M150,96 l4,-11 l4,11 Z M158,102 l3.4,-9 l3.4,9 Z M96,196 l4,-11 l4,11 Z M104,202 l3.4,-9 l3.4,9 Z" fill="#40603a" opacity="0.9"/>
+        <!-- dashed route connecting all seven -->
+        <path d="M84,74 L152,116 L58,152 L188,164 L104,218 L224,228 L278,276" fill="none" stroke="#b91c1c" stroke-width="2.3" stroke-dasharray="7 5" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+        <!-- compass rose -->
+        <g transform="translate(277,42)" stroke="#3d2b16" fill="#3d2b16">
+          <circle r="15" fill="#f8eedb" stroke-width="1.6" opacity="0.95"/>
+          <path d="M0,-11 L3.4,3 L0,0.6 L-3.4,3 Z" fill="#b91c1c" stroke="none"/>
+          <path d="M0,11 L2.6,1.5 L-2.6,1.5 Z" opacity="0.55"/>
+          <text y="-18" font-size="9.5" text-anchor="middle" stroke="none" font-family="Georgia,serif" font-weight="bold">N</text>
+        </g>
+        <!-- ======= ROUTE NODES (clickable) ======= -->
+        <g data-map-route="nilachal" class="map-node" style="cursor:pointer">
+          <circle cx="84" cy="74" r="12.5" fill="transparent"/>
+          <circle class="core" cx="84" cy="74" r="7.2" fill="#fdf3d0" stroke="#5b4636" stroke-width="1.8"/>
+          <text x="84" y="77" font-size="8.5" text-anchor="middle" fill="#3d2b16" font-weight="800">১</text>
+          <text x="84" y="60" font-size="9" text-anchor="middle" fill="#3d2b16" font-family="'Hind Siliguri',sans-serif" font-weight="700">নীলাচল</text>
+          <text x="84" y="91" font-size="6.4" text-anchor="middle" fill="#7a5a34">●● সহজ-মাঝারি</text>
+        </g>
+        <g data-map-route="nilgiri" class="map-node" style="cursor:pointer">
+          <circle cx="152" cy="116" r="12.5" fill="transparent"/>
+          <circle class="core" cx="152" cy="116" r="7.2" fill="#fdf3d0" stroke="#5b4636" stroke-width="1.8"/>
+          <text x="152" y="119" font-size="8.5" text-anchor="middle" fill="#3d2b16" font-weight="800">২</text>
+          <text x="152" y="102" font-size="9" text-anchor="middle" fill="#3d2b16" font-family="'Hind Siliguri',sans-serif" font-weight="700">নীলগিরি</text>
+          <text x="152" y="133" font-size="6.4" text-anchor="middle" fill="#7a5a34">●●● কঠিন</text>
+        </g>
+        <g data-map-route="thanchi" class="map-node" style="cursor:pointer">
+          <circle cx="58" cy="152" r="12.5" fill="transparent"/>
+          <circle class="core" cx="58" cy="152" r="7.2" fill="#fdf3d0" stroke="#5b4636" stroke-width="1.8"/>
+          <text x="58" y="155" font-size="8.5" text-anchor="middle" fill="#3d2b16" font-weight="800">৩</text>
+          <text x="58" y="138" font-size="9" text-anchor="middle" fill="#3d2b16" font-family="'Hind Siliguri',sans-serif" font-weight="700">থানচি</text>
+          <text x="58" y="169" font-size="6.4" text-anchor="middle" fill="#7a5a34">●●●● সাইদুর</text>
+        </g>
+        <g data-map-route="sangu" class="map-node" style="cursor:pointer">
+          <circle cx="188" cy="164" r="12.5" fill="transparent"/>
+          <circle class="core" cx="188" cy="164" r="7.2" fill="#fdf3d0" stroke="#5b4636" stroke-width="1.8"/>
+          <text x="188" y="167" font-size="8.5" text-anchor="middle" fill="#3d2b16" font-weight="800">৪</text>
+          <text x="188" y="150" font-size="9" text-anchor="middle" fill="#3d2b16" font-family="'Hind Siliguri',sans-serif" font-weight="700">সাঙ্গু ভ্যালি</text>
+          <text x="188" y="181" font-size="6.4" text-anchor="middle" fill="#7a5a34">●●●● সাইদুর</text>
+        </g>
+        <g data-map-route="srimangal" class="map-node" style="cursor:pointer">
+          <circle cx="104" cy="218" r="12.5" fill="transparent"/>
+          <circle class="core" cx="104" cy="218" r="7.2" fill="#fdf3d0" stroke="#5b4636" stroke-width="1.8"/>
+          <text x="104" y="221" font-size="8.5" text-anchor="middle" fill="#3d2b16" font-weight="800">৫</text>
+          <text x="104" y="204" font-size="9" text-anchor="middle" fill="#3d2b16" font-family="'Hind Siliguri',sans-serif" font-weight="700">শ্রীমঙ্গল</text>
+          <text x="104" y="235" font-size="6.4" text-anchor="middle" fill="#7a5a34">●● সহজ</text>
+        </g>
+        <g data-map-route="haor" class="map-node" style="cursor:pointer">
+          <circle cx="224" cy="228" r="12.5" fill="transparent"/>
+          <circle class="core" cx="224" cy="228" r="7.2" fill="#fdf3d0" stroke="#5b4636" stroke-width="1.8"/>
+          <text x="224" y="231" font-size="8.5" text-anchor="middle" fill="#3d2b16" font-weight="800">৬</text>
+          <text x="224" y="214" font-size="9" text-anchor="middle" fill="#3d2b16" font-family="'Hind Siliguri',sans-serif" font-weight="700">হাওর পাড়</text>
+          <text x="224" y="245" font-size="6.4" text-anchor="middle" fill="#7a5a34">●● ভেঙে পড়া পথ</text>
+        </g>
+        <g data-map-route="coxs" class="map-node" style="cursor:pointer">
+          <circle cx="278" cy="276" r="12.5" fill="transparent"/>
+          <circle class="core" cx="278" cy="276" r="7.2" fill="#fdf3d0" stroke="#5b4636" stroke-width="1.8"/>
+          <text x="278" y="279" font-size="8.5" text-anchor="middle" fill="#3d2b16" font-weight="800">৭</text>
+          <text x="278" y="262" font-size="9" text-anchor="middle" fill="#3d2b16" font-family="'Hind Siliguri',sans-serif" font-weight="700">কক্সবাজার</text>
+          <text x="278" y="293" font-size="6.4" text-anchor="middle" fill="#7a5a34">●●● সমুদ্রতীর</text>
+        </g>
+      </svg>
+      <style>#map-svg .map-node .core{transition:fill .15s, stroke .15s}#map-svg .map-node:hover .core{fill:#fde68a;stroke:#b45309}</style>
+      <div class="px-3.5 py-2 flex items-center justify-between" style="border-top:1.5px solid rgba(124,90,52,.5)">
+        <span class="text-[8.5px] text-[#5b4636] font-semibold">মানচিত্রে ক্লিক — রুট সিলেক্ট হবে</span>
+        <span class="text-[8.5px] text-[#8a6a3f] font-bold">নম্বর = কঠিনতা/ক্রম</span>
+      </div>
     </div>
   </div>
 
@@ -583,16 +708,42 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
 
     // Red laterite soil & mud noise texture
     const groundTex = makeTex(makeCanvas(256, 256, (ctx, w, h) => {
-      ctx.fillStyle = '#d6c8bc'; ctx.fillRect(0, 0, w, h);
-      for (let i = 0; i < 4200; i++) {
+      ctx.fillStyle = '#d9cbbb'; ctx.fillRect(0, 0, w, h);
+      // layered laterite sediment bands (diagonal)
+      const bands = ['#c9b6a4', '#e4d7cb', '#b3a08e', '#d2c2b2', '#bda997'];
+      for (let y = -40; y < h + 40; y += 22 + Math.random() * 16) {
+        ctx.globalAlpha = 0.42 + Math.random() * 0.22;
+        ctx.fillStyle = bands[(Math.random() * bands.length) | 0];
+        ctx.save(); ctx.translate(w / 2, y); ctx.rotate(-0.1 + Math.random() * 0.2);
+        ctx.fillRect(-w, -9 - Math.random() * 6, w * 2, 13 + Math.random() * 9);
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+      // speckles: fine dust + coarse chips
+      for (let i = 0; i < 4600; i++) {
         const v = 140 + Math.floor(Math.random() * 88);
         ctx.fillStyle = `rgba(${v},${v - 16},${v - 28},0.22)`;
-        ctx.beginPath(); ctx.arc(Math.random() * w, Math.random() * h, 1 + Math.random() * 3.8, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(Math.random() * w, Math.random() * h, 0.6 + Math.random() * 3.4, 0, Math.PI * 2); ctx.fill();
       }
-      for (let i = 0; i < 800; i++) {
-        const v = 65 + Math.floor(Math.random() * 90);
+      for (let i = 0; i < 900; i++) {
+        const v = 60 + Math.floor(Math.random() * 95);
         ctx.fillStyle = `rgba(${v},${Math.floor(v * 0.72)},${Math.floor(v * 0.56)},0.30)`;
         ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+      }
+      // pebbles with a sunlit top edge
+      for (let i = 0; i < 120; i++) {
+        const px = Math.random() * w, py = Math.random() * h, pr = 1.2 + Math.random() * 2.1;
+        ctx.fillStyle = 'rgba(74,64,54,0.55)';
+        ctx.beginPath(); ctx.ellipse(px, py + 0.6, pr, pr * 0.7, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(238,228,214,0.85)';
+        ctx.beginPath(); ctx.ellipse(px - pr * 0.25, py - pr * 0.28, pr * 0.66, pr * 0.4, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      // dry grass flecks
+      ctx.lineWidth = 0.7;
+      for (let i = 0; i < 200; i++) {
+        const gx = Math.random() * w, gy = Math.random() * h, gl = 2 + Math.random() * 3.5, ga = Math.random() * Math.PI;
+        ctx.strokeStyle = `rgba(${90 + Math.random() * 60 | 0},${120 + Math.random() * 50 | 0},60,${0.35 + Math.random() * 0.3})`;
+        ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx + Math.cos(ga) * gl, gy + Math.sin(ga) * gl - gl * 0.5); ctx.stroke();
       }
     }), 16, 84, true);
 
@@ -1797,20 +1948,24 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       disposeWorldGroup();
       while (worldGroup.children.length) worldGroup.remove(worldGroup.children[0]);
       while (pickupGroup.children.length) pickupGroup.remove(pickupGroup.children[0]);
-      coins = []; fogWisps = []; puddles = []; mudZones = []; swayTrees = []; birds = []; animals = []; window._colliders = []; window._bridgeZones = [];
+      coins = []; fogWisps = []; puddles = []; mudZones = []; swayTrees = []; birds = []; animals = []; window._colliders = []; window._bridgeZones = []; window._riverMats = [];
       const BRIDGE_ZS = [165, 365, 545];
       const nearBridge = (zv, pad = 18) => BRIDGE_ZS.some((b) => Math.abs(zv - b) < pad);
 
-      // Layered misty distant hill silhouettes
-      const mtnMat = new THREE.MeshBasicMaterial({ color: 0x456968, transparent: true, opacity: 0.55 });
-      for (let ring = 0; ring < 2; ring++) {
-        const rad = ring === 0 ? 310 : 430, cnt = ring === 0 ? 22 : 24;
-        for (let i = 0; i < cnt; i++) {
-          const ang = (i / cnt) * Math.PI * 2;
-          const h = (ring === 0 ? 30 : 46) + ((i * 23) % 18);
+      // Layered misty distant hill silhouettes — near → far, hazier with distance
+      const mtnRings = [
+        { rad: 300, cnt: 22, hBase: 26, hVar: 16, color: 0x486b63, opacity: 0.62 },
+        { rad: 425, cnt: 24, hBase: 42, hVar: 22, color: 0x3e575c, opacity: 0.43 },
+        { rad: 565, cnt: 26, hBase: 58, hVar: 26, color: 0x33414d, opacity: 0.27 }
+      ];
+      for (const ring of mtnRings) {
+        const mtnMat = new THREE.MeshBasicMaterial({ color: ring.color, transparent: true, opacity: ring.opacity, depthWrite: false });
+        for (let i = 0; i < ring.cnt; i++) {
+          const ang = (i / ring.cnt) * Math.PI * 2;
+          const h = ring.hBase + ((i * 29) % ring.hVar);
           const pk = new THREE.Mesh(new THREE.SphereGeometry(80, 10, 6), mtnMat);
-          pk.position.set(Math.cos(ang) * rad, FINISH_Z * route.slope * 0.05 - 38, FINISH_Z * 0.4 + Math.sin(ang) * rad);
-          pk.scale.set(1.85, h / 80, 1.15);
+          pk.position.set(Math.cos(ang) * ring.rad, FINISH_Z * route.slope * 0.05 - 40, FINISH_Z * 0.4 + Math.sin(ang) * ring.rad);
+          pk.scale.set(1.9, h / 80, 1.12);
           worldGroup.add(pk);
         }
       }
@@ -1875,6 +2030,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
         rg.setAttribute('position', new THREE.Float32BufferAttribute(rPos, 3));
         rg.setIndex(rIdx); rg.computeVertexNormals();
         const rm = new THREE.Mesh(rg, new THREE.MeshStandardMaterial({ color, roughness: 0.10, metalness: 0.05, transparent: true, opacity: 0.85, emissive: 0x16384a, emissiveIntensity: 0.4, side: THREE.DoubleSide }));
+        window._riverMats.push(rm);
         worldGroup.add(rm);
       }
       if (routeKey === 'haor') {
@@ -2121,6 +2277,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       const bridgeRailMat = new THREE.MeshLambertMaterial({ color: 0xe5e7eb });
       const bridgePierMat = new THREE.MeshLambertMaterial({ color: 0x475569 });
       const riverMat = new THREE.MeshStandardMaterial({ map: waterFlowTex, color: 0x22d3ee, roughness: 0.08, metalness: 0.72, transparent: true, opacity: 0.86, emissive: 0x083344, emissiveIntensity: 0.24 });
+      window._riverMats.push(riverMat);
       window._rivers = [];
       [165, 365, 545].forEach((bz, idx) => {
         if (bz >= FINISH_Z - 45) return;
@@ -2355,7 +2512,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
           pts.push([i * 5, rh]);
         }
         const span = Math.max(1, maxH - minH);
-        const dStr = pts.map(([x, h], idx) => `${idx === 0 ? 'M' : 'L'}${x.toFixed(1)},${(24 - ((h - minH) / span) * 20).toFixed(1)}`).join(' ');
+        const dStr = pts.map(([x, h], idx) => `${idx === 0 ? 'M' : 'L'}${x.toFixed(1)},${(29 - ((h - minH) / span) * 22).toFixed(1)}`).join(' ');
         ePath.setAttribute('d', dStr);
         window._elevBounds = { minH, span };
       }
@@ -2559,6 +2716,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       runCoins = 0; envClock = 0; lastWIdx = -1; lastSpill = -10;
       gameState = 'playing';
       document.getElementById('hud-route').textContent = route.name;
+      const _ern = document.getElementById('elev-route-name'); if (_ern) _ern.textContent = '⬆ ' + route.name + ' রুট ম্যাপ';
       document.getElementById('menu-overlay').classList.add('hidden');
       document.getElementById('end-overlay').classList.add('hidden');
       document.getElementById('hud').classList.remove('hidden');
@@ -2702,6 +2860,20 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       b.addEventListener('click', () => { updateRouteCarousel(b.dataset.route); renderRouteBest(b.dataset.route); });
     });
     updateRouteCarousel(routeKey); renderRouteBest();
+    // === Route map overlay (হাত আঁকা বান্দরবান মানচিত্র) ===
+    const mapOverlay = document.getElementById('map-overlay');
+    const closeMapOverlay = () => { if (mapOverlay) mapOverlay.classList.add('hidden'); };
+    document.getElementById('btn-open-map')?.addEventListener('click', () => { if (mapOverlay) mapOverlay.classList.remove('hidden'); });
+    document.getElementById('btn-close-map')?.addEventListener('click', closeMapOverlay);
+    if (mapOverlay) mapOverlay.addEventListener('click', (e) => {
+      if (e.target === mapOverlay) { closeMapOverlay(); return; }
+      const node = e.target && e.target.closest ? e.target.closest('[data-map-route]') : null;
+      if (node) {
+        const btn = document.querySelector(`.route-btn[data-route="${node.dataset.mapRoute}"]`);
+        if (btn) btn.click();
+        closeMapOverlay();
+      }
+    });
 
     // Live Truck Customizer Listeners
     let driverName = 'ওস্তাদ';
@@ -3080,7 +3252,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       const eDot = document.getElementById('elev-dot');
       if (eDot && window._elevBounds) {
         eDot.setAttribute('cx', (pct * 2.0).toFixed(1));
-        eDot.setAttribute('cy', (24 - ((roadHeight(truck.pos.z) - window._elevBounds.minH) / window._elevBounds.span) * 20).toFixed(1));
+        eDot.setAttribute('cy', (29 - ((roadHeight(truck.pos.z) - window._elevBounds.minH) / window._elevBounds.span) * 22).toFixed(1));
       }
       document.getElementById('hud-cargo').textContent = `🍌 ${toBn(activeCargo)}/১৬`;
       {
@@ -3117,6 +3289,10 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       for (const s of swayTrees) s.obj.rotation.z = Math.sin(tAnim * 1.2 + s.phase) * s.amp;
       for (const pd of puddles) pd.mesh.material.opacity = 0.72 + 0.14 * Math.sin(tAnim * 2.5 + pd.phase);
       if (window._waterFlowTex) window._waterFlowTex.offset.x += dt * 0.24;
+      if (window._riverMats && window._riverMats.length) {
+        const _shim = 0.30 + Math.sin(tAnim * 1.9) * 0.15 + Math.sin(tAnim * 4.7 + 1.3) * 0.05;
+        for (const _rm of window._riverMats) _rm.emissiveIntensity = _shim;
+      }
       if (window._rivers) {
         for (const rv of window._rivers) {
           rv.mesh.material.emissiveIntensity = 0.22 + 0.18 * Math.sin(tAnim * 2.2 + rv.phase);

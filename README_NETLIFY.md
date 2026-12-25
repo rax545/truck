@@ -301,3 +301,29 @@
 - node-stub smoke test (`/tmp/phase_c_smoke.js`): boot, FM-ID on/pause-off, thunder+pad, siren+TTS throttle,
   dhol+shehnai+roar win jingle, rival horn, mute-silence — সব pass।
 - ⚠️ ব্রাউজারে কান লাগিয়ে চেক বাকি (হর্নের টোন, ঢোলের groove, pad-এর loudness)।
+
+---
+
+## 🆕 v28 আপডেট — Map Graphics Upgrade (HUD + হাত-আঁকা মানচিত্র + 3D)
+
+### A. রুট ম্যাপ (HUD)
+- HUD-এর elevation profile এখন সত্যিকারের **রুট ম্যাপ**: gradient stroke (emerald→amber→red),
+  gridlines, **৪টি ফুয়েল-পাম্প মার্কার** (PUMP_Z = 110/250/420/600 মি — লাল ডট), শুরুর সবুজ ডট,
+  🏁 ফিনিশ ফ্ল্যাগ, এবং রুটের নাম লেবেল ("⬆ নীলাচল রুট ম্যাপ" — রান শুরুতে অটো-আপডেট) + LIVE ব্যাজ।
+
+### A. হাত-আঁকা রুট মানচিত্র (মেনু)
+- রুট ট্যাবে নতুন বাটন **"🗺 সম্পূর্ণ রুট মানচিত্র দেখো"** — পুরোনো কাগজের মতো SVG পান্ডুলিপি:
+  বান্দরবান জেলার স্টাইল, **সাঙ্গু নদী** (wavy double-stroke + লেবেল), **বঙ্গোপসাগর** (কক্সবাজারের কোণে gradient সাগর + তরঙ্গ),
+  পর্বতশ্রেণি (তিন স্তর), গাছপালা, chart grid, **কম্পাস রোজ** (N, লাল তীর), এবং **৭টি ক্লিকযোগ্য রুট নোড**
+  (১–৭ নম্বর + কঠিনতা ●) — ক্লিক করলেই সেই রুট সিলেক্ট + মানচিত্র বন্ধ। z-50 মোডাল।
+
+### B. 3D জগতের আপগ্রেড
+- **৩-স্তরের distant mountain silhouettes** (near→mid→far: 0x486b63→0x3e575c→0x33414d, opacity 0.62→0.43→0.27) — আগের ২ স্তরের চেয়ে বেশি গভীরতার অনুভূতি।
+- **গ্রাউন্ড টেক্সচার রিমেড**: laterite sedimentary strata (ডায়াগনাল ব্যান্ড), pebbles with sunlit top edge, dry grass flecks, finer speckle mix।
+- **পানির ঝলক**: `window._riverMats` রেজিস্ট্রি — সব পানির ম্যাটেরিয়ালে animated emissive shimmer
+  (sin 1.9Hz ±4.7Hz) stepAmbience-এ; সাঙ্গু নদী + হাওর/কক্সবাজারের water ribbons দুইটাই অংশ।
+
+### যাচাই
+- `node --check` inline script — clean; দুটো SVG well-formed (ElementTree parse) ✔
+- SW → `bbx-v6-0`; deploy-critical paths HTTP 200 যাচাইকৃত
+- ⚠️ ব্রাউজারে ভিজ্যুয়াল চেক বাকি (মানচিত্রের লেআউট, HUD map-এর স্কেল, নতুন 3D পাহাড়ের চেহারা)
