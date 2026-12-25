@@ -875,20 +875,207 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
         void main(){
           vec3 d = normalize(vWP);
           float h = clamp(d.y, 0.0, 1.0);
-          vec3 col = mix(horizonColor, midColor, smoothstep(0.0, 0.25, h));
-          col = mix(col, topColor, smoothstep(0.18, 0.80, h));
+          vec3 col = mix(horizonColor, midColor, smoothstep(0.0, 0.22, h));
+          col = mix(col, topColor, smoothstep(0.16, 0.78, h));
           float sd = max(dot(d, sunDir), 0.0);
-          col += sunColor * pow(sd, 18.0) * 0.30 + sunColor * pow(sd, 180.0) * 0.80 + vec3(1.0, 0.98, 0.92) * pow(sd, 1100.0) * 1.4;
+          // warm horizon haze hugging the sun azimuth
+          float az = pow(max(dot(normalize(d.xz + vec2(1e-5)), normalize(sunDir.xz + vec2(1e-5))), 0.0), 3.0) * (1.0 - smoothstep(0.0, 0.40, h));
+          col += sunColor * az * 0.26;
+          // sun corona ring + layered solar glow
+          float ang = acos(clamp(sd, -1.0, 1.0));
+          col += sunColor * exp(-abs(ang - 0.115) * 26.0) * 0.38;
+          col += sunColor * pow(sd, 10.0) * 0.34 + sunColor * pow(sd, 90.0) * 0.70 + vec3(1.0, 0.98, 0.92) * pow(sd, 800.0) * 2.3;
           gl_FragColor = vec4(col, 1.0);
         }`
     });
-    scene.add(new THREE.Mesh(new THREE.SphereGeometry(520, 24, 14), skyMat));
+    const skyFollow = new THREE.Group();
+    const skyDome = new THREE.Mesh(new THREE.SphereGeometry(520, 32, 16), skyMat);
+    skyFollow.add(skyDome);
+    // ---- Procedural star field (fades in at night) ----
+    const starGeo = new THREE.BufferGeometry();
+    const starPos = new Float32Array(750 * 3);
+    {
+      let i = 0;
+      while (i < 750) {
+        const v = new THREE.Vector3(Math.random() * 2 - 1, Math.random() * 2 - 1, Math.random() * 2 - 1);
+        if (v.lengthSq() > 1 || v.y < 0.06) continue;
+        v.normalize().multiplyScalar(488);
+        starPos[i * 3] = v.x; starPos[i * 3 + 1] = v.y; starPos[i * 3 + 2] = v.z; i++;
+      }
+    }
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+    const starMat = new THREE.PointsMaterial({ color: 0xf4f7ff, size: 1.75, sizeAttenuation: false, transparent: true, opacity: 0, depthWrite: false, fog: false });
+    skyFollow.add(new THREE.Points(starGeo, starMat));
+    window._starMat = starMat;
+    // ---- Moon (soft glowing disc billboard) ----
+    const moonCanvas = document.createElement('canvas'); moonCanvas.width = moonCanvas.height = 128;
+    const mg = moonCanvas.getContext('2d');
+    const mgrad = mg.createRadialGradient(64, 64, 3, 64, 64, 64);
+    mgrad.addColorStop(0.0, 'rgba(255,255,250,1)');
+    mgrad.addColorStop(0.17, 'rgba(248,250,255,1)');
+    mgrad.addColorStop(0.24, 'rgba(226,235,255,0.9)');
+    mgrad.addColorStop(0.46, 'rgba(190,210,255,0.20)');
+    mgrad.addColorStop(1.0, 'rgba(180,205,255,0)');
+    mg.fillStyle = mgrad; mg.fillRect(0, 0, 128, 128);
+    const moonSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(moonCanvas), transparent: true, opacity: 0, depthWrite: false, fog: false }));
+    moonSprite.scale.set(150, 150, 1); moonSprite.position.set(-140, 240, -360);
+    skyFollow.add(moonSprite); window._moonSprite = moonSprite;
+    // ---- Sun flare + anamorphic streak (ride the sky dome) ----
+    const flareCanvas = document.createElement('canvas'); flareCanvas.width = flareCanvas.height = 128;
+    const fgc = flareCanvas.getContext('2d');
+    const fgrad = fgc.createRadialGradient(64, 64, 2, 64, 64, 64);
+    fgrad.addColorStop(0.0, 'rgba(255,248,220,1)');
+    fgrad.addColorStop(0.16, 'rgba(255,236,180,0.85)');
+    fgrad.addColorStop(0.42, 'rgba(255,214,130,0.24)');
+    fgrad.addColorStop(1.0, 'rgba(255,200,110,0)');
+    fgc.fillStyle = fgrad; fgc.fillRect(0, 0, 128, 128);
+    const sunFlare = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(flareCanvas), color: 0xffe9b0, transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+    sunFlare.scale.set(235, 235, 1); sunFlare.position.copy(skyMat.uniforms.sunDir.value).multiplyScalar(445);
+    skyFollow.add(sunFlare); window._sunFlare = sunFlare;
+    const streakCanvas = document.createElement('canvas'); streakCanvas.width = 256; streakCanvas.height = 32;
+    const s2 = streakCanvas.getContext('2d');
+    const sgrad = s2.createLinearGradient(0, 0, 256, 0);
+    sgrad.addColorStop(0.0, 'rgba(255,240,200,0)');
+    sgrad.addColorStop(0.5, 'rgba(255,246,214,0.95)');
+    sgrad.addColorStop(1.0, 'rgba(255,240,200,0)');
+    s2.fillStyle = sgrad; s2.fillRect(0, 0, 256, 32);
+    const streakTex = new THREE.CanvasTexture(streakCanvas);
+    const sunStreak = new THREE.Sprite(new THREE.SpriteMaterial({ map: streakTex, transparent: true, opacity: 0.3, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+    sunStreak.scale.set(330, 26, 1); sunStreak.position.copy(skyMat.uniforms.sunDir.value).multiplyScalar(448);
+    skyFollow.add(sunStreak); window._sunStreak = sunStreak;
+    window._skyFollow = skyFollow;
+    scene.add(skyFollow);
 
     const worldGroup = new THREE.Group(); scene.add(worldGroup);
     const pickupGroup = new THREE.Group(); scene.add(pickupGroup);
     const cargoWorldGroup = new THREE.Group(); scene.add(cargoWorldGroup);
     const particlesGroup = new THREE.Group(); scene.add(particlesGroup);
 
+    // ==================== HDR POST-PROCESSING (bloom + filmic grade + vignette + grain) ====================
+    // Manual pipeline (no external deps): scene → bright-pass → separable gaussian blur → graded composite.
+    // Automatically skipped on LOW tier / if WebGL target setup fails.
+    const POST = { enabled: qTier !== 'LOW' };
+    (function initPost() {
+      try {
+        const size = new THREE.Vector2(); renderer.getSize(size);
+        const pr = renderer.getPixelRatio();
+        const w = Math.max(2, Math.floor(size.x * pr)), h = Math.max(2, Math.floor(size.y * pr));
+        const rtOpts = { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat, depthBuffer: false, stencilBuffer: false };
+        const sceneRT = new THREE.WebGLRenderTarget(w, h, Object.assign({}, rtOpts, { depthBuffer: true }));
+        const halfW = Math.max(2, w >> 1), halfH = Math.max(2, h >> 1);
+        const brightRT = new THREE.WebGLRenderTarget(halfW, halfH, rtOpts);
+        const blurA = new THREE.WebGLRenderTarget(halfW, halfH, rtOpts);
+        const blurB = new THREE.WebGLRenderTarget(halfW, halfH, rtOpts);
+        const fsGeo = new THREE.BufferGeometry();
+        fsGeo.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
+        fsGeo.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2));
+        const fsCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+        const fsVS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
+        // 1) bright-pass (soft threshold)
+        const brightMat = new THREE.ShaderMaterial({
+          vertexShader: fsVS, depthTest: false, depthWrite: false,
+          uniforms: { tScene: { value: sceneRT.texture }, uThresh: { value: 0.62 } },
+          fragmentShader: `
+            uniform sampler2D tScene; uniform float uThresh; varying vec2 vUv;
+            void main(){
+              vec3 c = texture2D(tScene, vUv).rgb;
+              float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+              float k = smoothstep(uThresh, uThresh + 0.34, l);
+              gl_FragColor = vec4(c * k, 1.0);
+            }`
+        });
+        // 2) separable 9-tap gaussian blur
+        const blurMat = new THREE.ShaderMaterial({
+          vertexShader: fsVS, depthTest: false, depthWrite: false,
+          uniforms: { tSrc: { value: brightRT.texture }, uDir: { value: new THREE.Vector2(1, 0) }, uTexel: { value: new THREE.Vector2(1 / halfW, 1 / halfH) } },
+          fragmentShader: `
+            uniform sampler2D tSrc; uniform vec2 uDir; uniform vec2 uTexel; varying vec2 vUv;
+            void main(){
+              vec3 s = texture2D(tSrc, vUv).rgb * 0.227027;
+              vec2 o1 = uDir * uTexel * 1.3846153846, o2 = uDir * uTexel * 3.2307692308;
+              s += (texture2D(tSrc, vUv + o1).rgb + texture2D(tSrc, vUv - o1).rgb) * 0.3162162162;
+              s += (texture2D(tSrc, vUv + o2).rgb + texture2D(tSrc, vUv - o2).rgb) * 0.0702702703;
+              gl_FragColor = vec4(s, 1.0);
+            }`
+        });
+        // 3) composite: bloom + filmic grade + split-tone + vignette + grain + manual sRGB out
+        const compMat = new THREE.ShaderMaterial({
+          vertexShader: fsVS, depthTest: false, depthWrite: false,
+          uniforms: {
+            tScene: { value: sceneRT.texture }, tBloom: { value: blurB.texture },
+            uTime: { value: 0 }, uBloom: { value: qTier === 'MID' ? 0.45 : 0.85 },
+            uSat: { value: 1.15 }, uContrast: { value: 1.07 }, uVignette: { value: 0.46 },
+            uGrain: { value: qTier === 'MID' ? 0.012 : 0.026 }, uFlash: { value: 0 }
+          },
+          fragmentShader: `
+            uniform sampler2D tScene, tBloom;
+            uniform float uTime, uBloom, uSat, uContrast, uVignette, uGrain, uFlash;
+            varying vec2 vUv;
+            float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7)) + fract(uTime) * 43.7) * 43758.5453123); }
+            void main(){
+              vec3 col = texture2D(tScene, vUv).rgb;
+              col += texture2D(tBloom, vUv).rgb * uBloom;
+              col *= 1.0 + uFlash * 0.55;                       // lightning exposure pop
+              col = (col - 0.5) * uContrast + 0.5;              // gentle S-curve contrast
+              float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
+              col = mix(vec3(l), col, uSat);                    // saturation
+              col += vec3(0.030, 0.012, -0.022) * (l - 0.45);   // warm highs / cool shadows
+              vec2 dv = vUv - 0.5;
+              col *= 1.0 - uVignette * smoothstep(0.14, 0.62, dot(dv, dv));
+              col += (hash(vUv * vec2(1920.0, 1080.0)) - 0.5) * uGrain;
+              col = pow(max(col, vec3(0.0)), vec3(1.0 / 2.2));  // linear → sRGB
+              gl_FragColor = vec4(col, 1.0);
+            }`
+        });
+        const brightScene = new THREE.Scene(); brightScene.add(new THREE.Mesh(fsGeo, brightMat));
+        const blurScene = new THREE.Scene(); blurScene.add(new THREE.Mesh(fsGeo, blurMat));
+        const compScene = new THREE.Scene(); compScene.add(new THREE.Mesh(fsGeo, compMat));
+        window._postResize = function (bufW, bufH) {
+          const W = Math.max(2, bufW | 0), H = Math.max(2, bufH | 0);
+          sceneRT.setSize(W, H);
+          const hw = Math.max(2, W >> 1), hh = Math.max(2, H >> 1);
+          brightRT.setSize(hw, hh); blurA.setSize(hw, hh); blurB.setSize(hw, hh);
+          blurMat.uniforms.uTexel.value.set(1 / hw, 1 / hh);
+        };
+        window._post = {
+          enabled: POST.enabled,
+          setTier: function (name) {
+            this.enabled = name !== 'LOW';
+            compMat.uniforms.uBloom.value = name === 'MID' ? 0.45 : 0.85;
+            compMat.uniforms.uGrain.value = name === 'MID' ? 0.012 : 0.026;
+          },
+          render: function (sc, cam) {
+            renderer.setRenderTarget(sceneRT);
+            renderer.render(sc, cam);
+            renderer.setRenderTarget(brightRT);
+            renderer.render(brightScene, fsCam);
+            blurMat.uniforms.tSrc.value = brightRT.texture; blurMat.uniforms.uDir.value.set(1, 0);
+            renderer.setRenderTarget(blurA); renderer.render(blurScene, fsCam);
+            blurMat.uniforms.tSrc.value = blurA.texture; blurMat.uniforms.uDir.value.set(0, 1);
+            renderer.setRenderTarget(blurB); renderer.render(blurScene, fsCam);
+            compMat.uniforms.uTime.value = performance.now() * 0.001;
+            compMat.uniforms.uFlash.value = window._flash || 0;
+            renderer.setRenderTarget(null);
+            renderer.render(compScene, fsCam);
+          }
+        };
+      } catch (e) { console.warn('Post-processing unavailable, using direct render:', e); window._post = null; }
+    })();
+
+
+    // Radial glow texture shared by headlight / taillight billboards
+    function makeGlowSpriteTexture() {
+      if (window._glowTexCache) return window._glowTexCache;
+      const c = document.createElement('canvas'); c.width = c.height = 128;
+      const g = c.getContext('2d');
+      const grad = g.createRadialGradient(64, 64, 2, 64, 64, 64);
+      grad.addColorStop(0, 'rgba(255,255,255,1)');
+      grad.addColorStop(0.25, 'rgba(255,255,255,0.85)');
+      grad.addColorStop(0.55, 'rgba(255,255,255,0.22)');
+      grad.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = grad; g.fillRect(0, 0, 128, 128);
+      const t = new THREE.CanvasTexture(c); window._glowTexCache = t; return t;
+    }
     // ==================== TRUCK ROOT (REAL 2020 ISUZU D-MAX GLB!) ====================
     const truckRoot = new THREE.Group(); scene.add(truckRoot);
     const chassis = new THREE.Group(); truckRoot.add(chassis);
@@ -1330,6 +1517,15 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
         window._hlSpots.push(spot);
         const tail = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.14, 0.08), window._tlLensMat);
         tail.position.set(hx, 0.94, -2.74); chassis.add(tail);
+      });
+      // Additive glow billboards (bloom-friendly halos around the lenses)
+      const glowTex = makeGlowSpriteTexture();
+      window._hlGlows = []; window._tlGlows = [];
+      [-0.73, 0.73].forEach((hx) => {
+        const hg = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xfff7cf, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+        hg.position.set(hx, 0.90, 2.80); hg.scale.set(1.2, 1.2, 1); chassis.add(hg); window._hlGlows.push(hg);
+        const tg = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xff5040, transparent: true, opacity: 0.18, depthWrite: false, blending: THREE.AdditiveBlending }));
+        tg.position.set(hx, 0.94, -2.82); tg.scale.set(0.9, 0.9, 1); chassis.add(tg); window._tlGlows.push(tg);
       });
       // Sun specular glint light that glides across the Isuzu hood & body!
       window._glintLight = new THREE.DirectionalLight(0xfff6d1, 0.85);
@@ -2083,7 +2279,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
     // ==================== PARTICLES (Dust / Red Mud / Water Splash) ====================
     const particles = [];
     const pGeo = new THREE.SphereGeometry(0.20, 5, 4);
-    for (let i = 0; i < 60; i++) {
+    for (let i = 0; i < 110; i++) {
       const m = new THREE.Mesh(pGeo, new THREE.MeshBasicMaterial({ color: 0xa0522d, transparent: true, opacity: 0, depthWrite: false }));
       m.visible = false; particlesGroup.add(m);
       particles.push({ mesh: m, life: 0, maxLife: 1, vel: new THREE.Vector3(), grav: 0, grow: 1.8, baseSc: 0.5, baseOp: 0.45 });
@@ -2661,6 +2857,33 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
         }
       }
 
+      // Turbo boost: twin fire jets from the exhausts + micro rumble shake
+      if (bst) {
+        window._boostT = (window._boostT || 0) + dt;
+        if (window._boostT > 0.016) {
+          window._boostT = 0;
+          const back = new THREE.Vector3();
+          for (const ox of [-0.96, 0.96]) {
+            const fp = new THREE.Vector3(ox, 0.34, -1.72); truckRoot.localToWorld(fp);
+            back.set((Math.random() - 0.5) * 1.7, 0.35 + Math.random() * 1.3, -(2.6 + Math.random() * 2.2)).applyQuaternion(truckRoot.quaternion);
+            const pick = Math.random();
+            spawnP(fp, back, pick < 0.32 ? 0x7dd3fc : pick < 0.68 ? 0xffb14e : 0xff6a1f, 0.34, { grav: 1.2, scale: 0.30, grow: 2.5, opacity: 0.92 });
+          }
+        }
+        window._hitShake = Math.max(window._hitShake || 0, 0.055);
+      }
+      // Rain on hot asphalt: popping splash puffs around the wheels
+      if (window._isRain && Math.abs(truck.speed) > 2) {
+        window._rainSplashT = (window._rainSplashT || 0) + dt;
+        if (window._rainSplashT > 0.055) {
+          window._rainSplashT = 0;
+          const rx = truck.pos.x + (Math.random() - 0.5) * 7.5, rz = truck.pos.z + (Math.random() - 0.5) * 7.5;
+          spawnP(new THREE.Vector3(rx, terrainHeight(rx, rz) + 0.12, rz),
+                 new THREE.Vector3((Math.random() - 0.5) * 1.2, 1.15 + Math.random() * 0.95, (Math.random() - 0.5) * 1.2),
+                 0xdcefff, 0.4, { grav: 6.5, scale: 0.16, grow: 2.1, opacity: 0.55 });
+        }
+      }
+
       exhaustT += dt;
       if (exhaustT > (inPuddle ? 0.045 : 0.08) && Math.abs(truck.speed) > 1.4) {
         exhaustT = 0;
@@ -2805,6 +3028,43 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
         document.getElementById('hud-weather').textContent = (weatherMode === 'storm') ? '⛈️ ঝড়' : ['☀️ সকাল', '🌤️ দুপুর', '🌇 গোধূলি', '🌙 রাত', '🌧️ বৃষ্টি'][wIdx];
       }
       const isRain = wIdx === 4, isNight = wIdx === 3, isSunset = wIdx === 2, isNoon = wIdx === 1;
+      // ---- Advanced day/night grade: moving sun, stars, moon, flare, wet road ----
+      {
+        const sunElT = [0.46, 0.92, 0.13, 0.55, 0.16][wIdx];   // sun elevation per phase (morning→noon→sunset→night(moon)→rain)
+        const sunAzT = [0.62, 0.18, -0.78, 0.55, 0.30][wIdx];  // azimuth sway across the cycle
+        window._sunEl = (window._sunEl === undefined ? 0.62 : window._sunEl) + (sunElT - (window._sunEl === undefined ? 0.62 : window._sunEl)) * Math.min(1, dt * 0.55);
+        window._sunAz = (window._sunAz === undefined ? 0.35 : window._sunAz) + (sunAzT - (window._sunAz === undefined ? 0.35 : window._sunAz)) * Math.min(1, dt * 0.55);
+        const nightTarget = wIdx === 3 ? 1 : 0;
+        window._nightF = (window._nightF === undefined ? 0 : window._nightF) + (nightTarget - (window._nightF === undefined ? 0 : window._nightF)) * Math.min(1, dt * 0.75);
+        const nf = window._nightF;
+        // sky sun / moon direction (kept in sync with the directional light)
+        const se = clamp(window._sunEl, 0.10, 0.95), sa = window._sunAz;
+        const ce = Math.cos(Math.asin(se));
+        const sunDir = new THREE.Vector3(Math.sin(sa) * ce, se, Math.cos(sa) * ce).normalize();
+        skyMat.uniforms.sunDir.value.lerp(sunDir, Math.min(1, dt * 1.6));
+        skyMat.uniforms.sunColor.value.lerp(new THREE.Color(wIdx === 3 ? 0xdde8ff : wIdx === 2 ? 0xffc07a : 0xfff0c4), Math.min(1, dt * 1.6));
+        sunLight.color.lerp(new THREE.Color(wIdx === 3 ? 0xa9bde0 : wIdx === 2 ? 0xffc08a : wIdx === 4 ? 0xd9dfe7 : 0xfff1c9), Math.min(1, dt * 1.2));
+        // stars twinkle in, moon & flare track the sky
+        if (window._starMat) window._starMat.opacity = nf * (0.72 + 0.28 * Math.sin(tAnim * 1.7));
+        if (window._moonSprite) { window._moonSprite.material.opacity = nf; window._moonSprite.position.set(-Math.sin(sa) * 360, 225, -Math.cos(sa) * 360); }
+        if (window._sunFlare) { window._sunFlare.material.opacity = (1 - nf) * (wIdx === 2 ? 0.95 : wIdx === 4 ? 0.22 : 0.72); window._sunFlare.position.copy(sunDir).multiplyScalar(445); }
+        if (window._sunStreak) { window._sunStreak.material.opacity = (1 - nf) * (wIdx === 2 ? 0.85 : 0.30); window._sunStreak.position.copy(sunDir).multiplyScalar(448); }
+        window._isRain = isRain;
+        // rain-slick asphalt: darker + glossier while wet
+        if (roadMat) {
+          window._roadWet = (window._roadWet === undefined ? 0 : window._roadWet) + ((isRain ? 1 : 0) - (window._roadWet === undefined ? 0 : window._roadWet)) * Math.min(1, dt * 1.3);
+          const rw = window._roadWet;
+          if (roadMat.roughness !== undefined) roadMat.roughness = 1.0 - rw * 0.62;
+          roadMat.color.setScalar(1.0 - rw * 0.34);
+        }
+        // headlight / taillight glow billboards track the lighting state
+        if (window._hlGlows) {
+          const hlO = headlightsOn ? (isNight ? 0.95 : (isSunset || isRain) ? 0.55 : 0.20) : 0.0;
+          for (const s of window._hlGlows) s.material.opacity += (hlO - s.material.opacity) * Math.min(1, dt * 3.2);
+          const tlO = input.brake ? 0.95 : (headlightsOn ? 0.42 : 0.16);
+          for (const s of window._tlGlows) s.material.opacity += (tlO - s.material.opacity) * Math.min(1, dt * 6.0);
+        }
+      }
       const targetTop = isNight ? 0x091124 : isSunset ? 0x3b2f4f : isRain ? 0x2c4252 : isNoon ? 0x1261a0 : 0x1d5f8c;
       const targetMid = isNight ? 0x172442 : isSunset ? 0xc26d4a : isRain ? 0x526b7a : isNoon ? 0x5ca4d6 : 0x6da8c4;
       const targetHor = isNight ? 0x24344f : isSunset ? 0xf2b578 : isRain ? 0x7b8c94 : isNoon ? 0xd9edf7 : 0xeadcc0;
@@ -2849,11 +3109,16 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
 
     const tPos = new THREE.Vector3(), lPos = new THREE.Vector3();
     function updateCamera(dt) {
+      // Sky dome, stars, moon & flare ride with the truck (never left behind at z≈720)
+      if (window._skyFollow) window._skyFollow.position.copy(truck.pos);
+      const _se = clamp(window._sunEl === undefined ? 0.62 : window._sunEl, 0.12, 0.95);
+      const _sa = window._sunAz === undefined ? 0.35 : window._sunAz;
+      const _sunH = 16 + _se * 88, _sunFlat = 70 + (1 - _se) * 45;
       if (gameState === 'menu') {
         const sw = Math.sin(performance.now() * 0.0005) * 0.9;
         camera.position.set(truck.pos.x + 5.8 + sw, truck.pos.y + 2.3, truck.pos.z + 6.4);
         camera.lookAt(truck.pos.x - 0.6, truck.pos.y + 0.95, truck.pos.z);
-        sunLight.position.set(truck.pos.x + 22, truck.pos.y + 34, truck.pos.z + 18);
+        sunLight.position.set(truck.pos.x + Math.sin(_sa) * 46, truck.pos.y + _sunH * 0.62, truck.pos.z + Math.cos(_sa) * 46);
         sunLight.target.position.copy(truck.pos);
         return;
       }
@@ -2898,7 +3163,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
         lPos.set(truck.pos.x + sY * 2.0, truck.pos.y + 1.15, truck.pos.z + cY * 2.0);
         camera.lookAt(lPos);
       }
-      sunLight.position.set(truck.pos.x + 24, truck.pos.y + 38, truck.pos.z - 12);
+      sunLight.position.set(truck.pos.x + Math.sin(_sa) * _sunFlat, truck.pos.y + _sunH, truck.pos.z + Math.cos(_sa) * _sunFlat);
       sunLight.target.position.copy(truck.pos);
     }
 
@@ -3201,6 +3466,8 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       if (sunLight.shadow.map) { sunLight.shadow.map.dispose(); sunLight.shadow.map = null; }
       scene.traverse((o) => { if (o.material) o.material.needsUpdate = true; });
       for (const f of fogWisps) f.mesh.visible = t.mist;
+      if (window._post) window._post.setTier(name);
+      resizePostTargets();
       document.querySelectorAll('[data-q]').forEach((b) => b.classList.toggle('border-amber-400', b.dataset.q === name));
     }
     function loop(now) {
@@ -3221,11 +3488,17 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
           } else goodTime = 0;
         }
       }
-      renderer.render(scene, camera);
+      if (window._post && window._post.enabled) window._post.render(scene, camera); else renderer.render(scene, camera);
+    }
+    function resizePostTargets() {
+      if (!window._postResize) return;
+      const pr = renderer.getPixelRatio();
+      window._postResize(Math.floor(window.innerWidth * pr), Math.floor(window.innerHeight * pr));
     }
     window.addEventListener('resize', () => {
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight);
+      resizePostTargets();
     });
     async function fetchGlb(url) {
       const res = await fetch(url);
