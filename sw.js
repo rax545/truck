@@ -2,7 +2,7 @@
    App shell is precached; GLB models/mp3s are cached
    runtime-first with immutable lifetime. Live FM audio
    streams are never intercepted. Bump VERSION to update. */
-var VERSION = 'bbx-v4-0';
+var VERSION = 'bbx-v5-0';
 var CORE = [
   './',
   'index.html',
@@ -18,6 +18,7 @@ var CORE = [
   'js/pwa.js',
   'js/phase-a.js',
   'js/phase-b.js',
+  'js/phase-c.js',
   'assets/icon-192.png',
   'assets/icon-512.png',
   'assets/icon.svg',

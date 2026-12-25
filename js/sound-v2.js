@@ -141,28 +141,38 @@
   }
   function reverseBeep() { tone(950, 950, 0.13, 'sine', 0.1); }
 
-  // Enhanced dual air-horn (3 saw tones + sub thump through lowpass body)
+  // BD-style "ডুডু-ডান" truck horn — two quick toots + one long, A3+C#4 (minor 3rd)
   function v2Horn() {
     try { B.initAudio(); } catch (e) {}
     if (!ctx) { buildAudio(); }
     if (!ready || !ctx || B.isMuted) { if (!B.isMuted) try { B.playHorn(); } catch (e) {} return; }
-    var t = ctx.currentTime, dur = 0.55;
+    var t = ctx.currentTime;
     var out = ctx.createGain();
     out.gain.setValueAtTime(0.0001, t);
-    out.gain.exponentialRampToValueAtTime(0.22, t + 0.03);
-    out.gain.setValueAtTime(0.22, t + dur - 0.12);
-    out.gain.exponentialRampToValueAtTime(0.001, t + dur);
-    var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1500;
+    var lp = ctx.createBiquadFilter(); lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(1050, t);
+    lp.Q.value = 1.4;
     out.connect(lp); lp.connect(master);
-    [311.1, 370.0, 466.2].forEach(function (fr) {
-      var o = ctx.createOscillator(); o.type = 'sawtooth';
-      o.frequency.setValueAtTime(fr, t);
-      o.frequency.linearRampToValueAtTime(fr * 0.985, t + dur);
-      o.connect(out); o.start(t); o.stop(t + dur + 0.05);
+    // A3 (220) + C#4 (277.18) — classic BD truck-horn minor third, each twice-staccato then long
+    [220.0, 277.18].forEach(function (fr) {
+      [[0, 0.22], [0.32, 0.22], [0.64, 0.78]].forEach(function (seg) {
+        var start = seg[0], dur = seg[1];
+        var o = ctx.createOscillator(); o.type = 'sawtooth';
+        o.frequency.setValueAtTime(fr, t + start);
+        o.frequency.linearRampToValueAtTime(fr * 0.988, t + start + dur);
+        var g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, t + start);
+        g.gain.exponentialRampToValueAtTime(0.27, t + start + 0.035);
+        g.gain.setValueAtTime(0.27, t + start + dur - 0.06);
+        g.gain.exponentialRampToValueAtTime(0.001, t + start + dur);
+        o.connect(g); g.connect(out);
+        o.start(t + start); o.stop(t + start + dur + 0.05);
+      });
     });
-    var sub = ctx.createOscillator(); sub.type = 'sine'; sub.frequency.value = 155.6;
-    var sg = ctx.createGain(); sg.gain.value = 0.5;
-    sub.connect(sg); sg.connect(out); sub.start(t); sub.stop(t + dur + 0.05);
+    // metallic overtone ping on the long tail
+    var ping = ctx.createOscillator(); ping.type = 'square'; ping.frequency.value = 554.37;
+    var pg = ctx.createGain(); pg.gain.setValueAtTime(0.05, t + 0.64); pg.gain.exponentialRampToValueAtTime(0.001, t + 1.3);
+    ping.connect(pg); pg.connect(out); ping.start(t + 0.64); ping.stop(t + 1.36);
   }
 
   function uiJingle(kind) {
