@@ -213,3 +213,35 @@
 2. Build settings: **Publish directory = `.`**, build command খালি (netlify.toml-এই সেট করা আছে)।
 3. Deploy করো — এরপর `main` branch-এ প্রতিটি push-এ automatic deploy হবে।
 4. (ঐচ্ছিক) Production branch ছাড়া অন্য branch-এর জন্য preview deploysও তৈরি হবে।
+
+---
+
+## 🆕 v25 আপডেট — Phase A: বাংলাদেশি পরিচয় (Pohela Boishakh)
+
+1. **পহেলা বৈশাখ special** — নতুন "১৪ই বৈশাখ" বডি রঙ (লাল-সাদা gradient), নতুন ব্যানার থিম (লাল-সবুজ gradient, "১৪ই বৈশাখ" বোতাম),
+   ট্রাকের সামনের দিকে পতাকা মালা + গাঁদাফুল মালা (গ্যারেজে এক ক্লিকে চালু/বন্ধ), জয় হলে রঙিন কনফেটি ফোয়ারা + "শুভ নববর্ষ · সাবাশ ওস্তাদ!" শুভেচ্ছা।
+2. **নতুন রুট ×৩** —
+   - **শ্রীমঙ্গল**: চা-বাগানের সারিবদ্ধ ঝোপ (tea hedge rows), সবুজ কুয়াশা, সহজ চড়াই।
+   - **হাওর পাড়**: দুই পাশে ভাটির জল (water ribbon), মাছ ধরার বাঁশের বর (InstancedMesh), murky সবুজ প্যালেট।
+   - **কক্সবাজার**: বঙ্গোপসাগরের তীর (water ribbon), নারিকেল/খেজুর গাছ (instanced-free, সীমিত সংখ্যক), বালুকারঙের ঘাস।
+   - `sangu` রুটের ROUTE_META-মিসিং ফিক্সসহ।
+   - সব নতুন রুটে নিজস্ব fog tint, terrain grass palette ও deterministic seed।
+3. **ভূমিধ্বস (landslide) জোন** — বৃষ্টির সময় নির্দিষ্ট জোনে (প্রতি রুটে আলাদা z-ranges) `js/phase-a.js` পাথর spawn করে;
+   পাথর truck-এ লাগলে ~২৫ কয়েন কাটে, camera shake, "Thud" শব্দ, লাল ⚠️ সতর্কব্যানার দেখায়। Dust particle + bounce physics সহ।
+   Bridge-এর উপর দিয়ে গেলে ভূমিধ্বস বন্ধ থাকে।
+4. **বাংলা ট্রাক-আর্ট কুইক-পিক** — ব্যানার ঘরে এক ক্লিকে জনপ্রিয় লাইন: "মায়ের দোয়া", "আল্লাহ ভরসা", "মায়া গাড়ি", "পথের বন্ধু"।
+5. **SW v3-0** — `js/phase-a.js` precache তালিকায় যোগ।
+
+### নতুন ফাইল
+- `js/phase-a.js` — Phase A মডিউল (external, `window.BBX` polling; `__bbxRunEnd`/`__bbxRunStart` chain-aware; localStorage `bbx_phase_a_v1`)।
+
+### ফাইল কাঠামো (পরিবর্তিত)
+- `index.html` — ৩ নতুন route + palette/fog/seed + ১ নতুন paint + ১ নতুন banner theme + bunting persistence + script tag।
+- `sw.js` — `bbx-v3-0`।
+- `README_NETLIFY.md` — এই changelog।
+
+### যাচাই
+- `node --check` সকল JS (phase-a.js সহ) — clean; inline `<script>` extract করে `node --check` — clean।
+- jsdom-বিহীন node stub smoke test (`/tmp/phase_a_smoke.js`): boot, banner chips, bunting, landslide spawn/hit loop,
+  জয় কনফেটি, run-start clear — সব pass; 1500-frame simulation-এ কোনো crash নেই।
+- ডিপ্লয়-critical path গুলো (`/`, `js/phase-a.js`, `sw.js`, vendor, assets) HTTP 200 যাচাইকৃত।
