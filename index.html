@@ -223,6 +223,18 @@
             <div class="text-xs font-bold">সাঙ্গু ভ্যালি</div>
             <div class="text-[10px] text-stone-300">নদী, পাথর ও খাড়া বাঁক · ফ্রি রাইড</div>
           </button>
+          <button data-route="srimangal" class="route-btn p-2 rounded-xl border-2 border-white/15 bg-white/5 hover:bg-white/10 text-left cursor-pointer">
+            <div class="text-xs font-bold">শ্রীমঙ্গল</div>
+            <div class="text-[10px] text-stone-300">চা-বাগানের সারি · সহজ চড়াই</div>
+          </button>
+          <button data-route="haor" class="route-btn p-2 rounded-xl border-2 border-white/15 bg-white/5 hover:bg-white/10 text-left cursor-pointer">
+            <div class="text-xs font-bold">হাওর পাড়</div>
+            <div class="text-[10px] text-stone-300">জলবেষ্টিত ভাটির রাস্তা</div>
+          </button>
+          <button data-route="coxs" class="route-btn p-2 rounded-xl border-2 border-white/15 bg-white/5 hover:bg-white/10 text-left cursor-pointer">
+            <div class="text-xs font-bold">কক্সবাজার</div>
+            <div class="text-[10px] text-stone-300">সমুদ্র সৈকত · নারিকেল বন</div>
+          </button>
         </div>
       </div>
 
@@ -246,6 +258,7 @@
             <button data-paint="gold" class="paint-btn w-5 h-5 rounded-full bg-amber-500 border-2 border-transparent cursor-pointer" title="গোল্ড"></button>
             <button data-paint="green" class="paint-btn w-5 h-5 rounded-full bg-emerald-600 border-2 border-transparent cursor-pointer" title="সবুজ"></button>
             <button data-paint="black" class="paint-btn w-5 h-5 rounded-full bg-zinc-900 border-2 border-transparent cursor-pointer" title="ব্ল্যাক"></button>
+            <button data-paint="boishakh" class="paint-btn w-5 h-5 rounded-full border-2 border-transparent cursor-pointer" title="১৪ই বৈশাখ (লাল-সাদা)" style="background:linear-gradient(135deg,#c8102e 55%,#f8fafc 55%)"></button>
           </div>
         </div>
         <div class="flex items-center justify-between">
@@ -254,6 +267,7 @@
             <button data-btheme="classic" class="btheme-btn px-2 py-0.5 rounded bg-teal-800 border border-amber-400 text-[10px] text-amber-200 font-bold cursor-pointer">আর্ট</button>
             <button data-btheme="royal" class="btheme-btn px-2 py-0.5 rounded bg-blue-900 border border-transparent text-[10px] text-white font-bold cursor-pointer">রয়েল</button>
             <button data-btheme="fire" class="btheme-btn px-2 py-0.5 rounded bg-red-900 border border-transparent text-[10px] text-amber-200 font-bold cursor-pointer">ফায়ার</button>
+            <button data-btheme="boishakh" class="btheme-btn px-2 py-0.5 rounded border border-transparent text-[10px] font-bold cursor-pointer" style="background:linear-gradient(90deg,#c8102e,#006a4e);color:#fff">১৪ই বৈশাখ</button>
           </div>
         </div>
         <div class="pt-2 border-t border-white/10">
@@ -518,7 +532,10 @@ let qTier = START_TIER;
       nilachal: { name: 'নীলাচল', curve1: 22, curve2: 11, slope: 0.068, wave: 3.1, bump: 0.14 },
       nilgiri:  { name: 'নীলগিরি', curve1: 27, curve2: 14, slope: 0.092, wave: 4.1, bump: 0.19 },
       thanchi:  { name: 'থানচি', curve1: 33, curve2: 16, slope: 0.105, wave: 4.6, bump: 0.23 },
-      sangu:    { name: 'সাঙ্গু', curve1: 40, curve2: 19, slope: 0.12, wave: 5.4, bump: 0.3 }
+      sangu:    { name: 'সাঙ্গু', curve1: 40, curve2: 19, slope: 0.12, wave: 5.4, bump: 0.3 },
+      srimangal: { name: 'শ্রীমঙ্গল', curve1: 18, curve2: 9, slope: 0.045, wave: 2.6, bump: 0.12 },
+      haor:     { name: 'হাওর পাড়', curve1: 14, curve2: 8, slope: 0.025, wave: 2.2, bump: 0.09 },
+      coxs:     { name: 'কক্সবাজার', curve1: 20, curve2: 10, slope: 0.035, wave: 2.8, bump: 0.10 }
     };
     let routeKey = 'nilachal';
 let weatherMode = 'auto', freeMode = false, ttsOn = true;
@@ -618,7 +635,8 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
     const BANNER_THEMES = {
       classic: { bg: '#0f3d3e', border: '#facc15', stripe: '#dc2626', text: '#fef08a' },
       royal:   { bg: '#172554', border: '#38bdf8', stripe: '#1d4ed8', text: '#f8fafc' },
-      fire:    { bg: '#450a0a', border: '#fb923c', stripe: '#b91c1c', text: '#fde047' }
+      fire:    { bg: '#450a0a', border: '#fb923c', stripe: '#b91c1c', text: '#fde047' },
+      boishakh: { bg: '#c8102e', border: '#facc15', stripe: '#006a4e', text: '#ffffff' }
     };
     let currentBannerText = 'বান্দরবান এক্সপ্রেস', currentPlateText = 'বান্দরবান-ড ১১-৪০৩২', currentBannerTheme = 'classic';
     const bannerCanvas = document.createElement('canvas'); bannerCanvas.width = 512; bannerCanvas.height = 128;
@@ -1798,6 +1816,8 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       }
 
       // Red Laterite Mud & Lush Tropical Hill Terrain Ribbon
+      const _grassNear = routeKey === 'haor' ? [0.17, 0.25, 0.09] : routeKey === 'coxs' ? [0.52, 0.47, 0.30] : routeKey === 'srimangal' ? [0.15, 0.37, 0.12] : [0.13, 0.34, 0.11];
+      const _grassFar  = routeKey === 'haor' ? [0.11, 0.17, 0.06] : routeKey === 'coxs' ? [0.44, 0.40, 0.25] : routeKey === 'srimangal' ? [0.09, 0.26, 0.08] : [0.08, 0.23, 0.09];
       const segZ = 210, segX = 24, zMin = -32, zMax = FINISH_Z + 80, halfSpan = 82;
       const pos = [], uvs = [], cols = [], idx = [];
       for (let iz = 0; iz <= segZ; iz++) {
@@ -1816,9 +1836,9 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
           } else if (dx < ROAD_HALF_WIDTH + 1.6) {
             c = [0.38, 0.27, 0.12];
           } else if (dx < 24) {
-            c = [0.13, 0.34, 0.11];
+            c = _grassNear;
           } else {
-            c = [0.08, 0.23, 0.09];
+            c = _grassFar;
           }
           cols.push(c[0], c[1], c[2]);
         }
@@ -1835,7 +1855,94 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       const terrain = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true, map: groundTex }));
       terrain.receiveShadow = true; worldGroup.add(terrain);
 
-      let seed = routeKey === 'sangu' ? 6373 : routeKey === 'thanchi' ? 9121 : routeKey === 'nilgiri' ? 4411 : 1717;
+      // ===== Phase A — Route signature scenery (বাংলাদেশি পথ-ঘাটের রুপ) =====
+      function buildWaterRibbon(side, xInner, xOuter, color) {
+        const segs = 80, xs = 3;
+        const rPos = [], rIdx = [];
+        for (let i = 0; i <= segs; i++) {
+          const v = i / segs, z = -12 + v * (FINISH_Z + 46), cx = roadCenterX(z);
+          for (let j = 0; j <= xs; j++) {
+            const u = j / xs, off = xInner + u * (xOuter - xInner);
+            const x = cx + side * off;
+            rPos.push(x, terrainHeight(x, z) + 0.14, z);
+          }
+        }
+        for (let i = 0; i < segs; i++) for (let j = 0; j < xs; j++) {
+          const a = i * (xs + 1) + j, b = a + 1, c2 = a + xs + 1, d = c2 + 1;
+          rIdx.push(a, c2, b, b, c2, d);
+        }
+        const rg = new THREE.BufferGeometry();
+        rg.setAttribute('position', new THREE.Float32BufferAttribute(rPos, 3));
+        rg.setIndex(rIdx); rg.computeVertexNormals();
+        const rm = new THREE.Mesh(rg, new THREE.MeshStandardMaterial({ color, roughness: 0.10, metalness: 0.05, transparent: true, opacity: 0.85, emissive: 0x16384a, emissiveIntensity: 0.4, side: THREE.DoubleSide }));
+        worldGroup.add(rm);
+      }
+      if (routeKey === 'haor') {
+        buildWaterRibbon(-1, 13, 60, 0x2e6478);
+        buildWaterRibbon(1, 13, 60, 0x2e6478);
+        const stakeGeo = new THREE.CylinderGeometry(0.07, 0.07, 3.4, 5);
+        const stakeMat = new THREE.MeshLambertMaterial({ color: 0x3d2b1a });
+        const stakes = new THREE.InstancedMesh(stakeGeo, stakeMat, 90);
+        const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(1, 1, 1), _p = new THREE.Vector3();
+        let si = 0, sSeed = 5123;
+        const sRand = () => { sSeed = (sSeed * 16807) % 2147483647; return (sSeed - 1) / 2147483646; };
+        for (let i = 0; i < 90; i++) {
+          const z = sRand() * (FINISH_Z + 30) - 10, side = sRand() < 0.5 ? -1 : 1;
+          const off = 12 + sRand() * 38, x = roadCenterX(z) + side * off;
+          _p.set(x, terrainHeight(x, z) + 1.15, z); _m.compose(_p, _q, _s); stakes.setMatrixAt(si++, _m);
+        }
+        stakes.count = si; worldGroup.add(stakes);
+      }
+      if (routeKey === 'coxs') {
+        buildWaterRibbon(-1, 13, 70, 0x1f5f86);
+        const palmTrunkMat = new THREE.MeshLambertMaterial({ color: 0x6b4a26 });
+        const palmFrondMat = new THREE.MeshLambertMaterial({ color: 0x2f6b2f, side: THREE.DoubleSide });
+        const frondGeo = new THREE.PlaneGeometry(2.4, 0.75);
+        let pSeed = 8511;
+        const pRand = () => { pSeed = (pSeed * 16807) % 2147483647; return (pSeed - 1) / 2147483646; };
+        for (let z = -10; z < FINISH_Z + 20; z += 17 + pRand() * 14) {
+          if (nearBridge(z, 6)) continue;
+          for (const side of [1, -1]) {
+            if (side === -1 && pRand() < 0.35) continue;
+            const off = 10 + pRand() * 16, x = roadCenterX(z) + side * off;
+            const baseY = terrainHeight(x, z);
+            const palm = new THREE.Group();
+            const h = 4.2 + pRand() * 2.2;
+            const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.26, h, 6), palmTrunkMat);
+            trunk.position.y = h / 2; trunk.rotation.z = (pRand() - 0.5) * 0.24; palm.add(trunk);
+            for (let f = 0; f < 7; f++) {
+              const fr = new THREE.Mesh(frondGeo, palmFrondMat);
+              const fa = (f / 7) * Math.PI * 2;
+              fr.position.set(Math.cos(fa) * 0.85, h + 0.15, Math.sin(fa) * 0.85);
+              fr.rotation.y = -fa; fr.rotation.z = 0.55 + pRand() * 0.2;
+              palm.add(fr);
+            }
+            palm.position.set(x, baseY, z); worldGroup.add(palm);
+          }
+        }
+      }
+      if (routeKey === 'srimangal') {
+        const bushGeo = new THREE.SphereGeometry(0.78, 7, 5);
+        const bushMat = new THREE.MeshLambertMaterial({ color: 0x1e4d1e });
+        const hedges = new THREE.InstancedMesh(bushGeo, bushMat, 900);
+        const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _p = new THREE.Vector3();
+        let hi = 0, hSeed = 7737;
+        const hRand = () => { hSeed = (hSeed * 16807) % 2147483647; return (hSeed - 1) / 2147483646; };
+        for (let z = -18; z < FINISH_Z + 40 && hi < 900; z += 2.4) {
+          if (nearBridge(z, 5)) continue;
+          for (const side of [-1, 1]) for (const dist of [7.6, 11.6, 15.6]) {
+            if (hi >= 900) break;
+            const x = roadCenterX(z) + side * dist + (hRand() - 0.5) * 0.8;
+            const sc = 0.8 + hRand() * 0.5;
+            _p.set(x, terrainHeight(x, z) + 0.32 * sc, z); _s.set(sc, sc * 0.62, sc);
+            _m.compose(_p, _q, _s); hedges.setMatrixAt(hi++, _m);
+          }
+        }
+        hedges.count = hi; worldGroup.add(hedges);
+      }
+
+
+      let seed = routeKey === 'sangu' ? 6373 : routeKey === 'thanchi' ? 9121 : routeKey === 'nilgiri' ? 4411 : routeKey === 'srimangal' ? 7737 : routeKey === 'haor' ? 5123 : routeKey === 'coxs' ? 8511 : 1717;
       const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 
       const barkMat = new THREE.MeshLambertMaterial({ color: 0x4b3624 });
@@ -2448,7 +2555,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       runStartT = performance.now();
       fuelLvl = 100; emptyT = 0; pumpsUsed.clear();
       curGear = 1; dipT = 0; mudCd = 0;
-      scene.fog.color.set(routeKey === 'sangu' ? 0xa9c7b4 : routeKey === 'thanchi' ? 0xd9c7a6 : routeKey === 'nilgiri' ? 0xbcd3e4 : 0xc4cfc4);
+      scene.fog.color.set(routeKey === 'sangu' ? 0xa9c7b4 : routeKey === 'thanchi' ? 0xd9c7a6 : routeKey === 'nilgiri' ? 0xbcd3e4 : routeKey === 'srimangal' ? 0xa4b896 : routeKey === 'haor' ? 0xaebfc9 : routeKey === 'coxs' ? 0xd8cbb2 : 0xc4cfc4);
       runCoins = 0; envClock = 0; lastWIdx = -1; lastSpill = -10;
       gameState = 'playing';
       document.getElementById('hud-route').textContent = route.name;
@@ -2536,11 +2643,15 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
     });
 
     // === Signpost Menu Drawer & Route Carousel ===
-    const ROUTE_ORDER = ['nilachal', 'nilgiri', 'thanchi', 'sangu'];
+    const ROUTE_ORDER = ['nilachal', 'nilgiri', 'thanchi', 'sangu', 'srimangal', 'haor', 'coxs'];
     const ROUTE_META = {
       nilachal: { name: 'নীলাচল', dist: '৭২০ মি', km: '০.৭২ কিমি' },
       nilgiri:  { name: 'নীলগিরি', dist: '৭৮০ মি', km: '০.৭৮ কিমি' },
-      thanchi:  { name: 'থানচি', dist: '৮২০ মি', km: '০.৮২ কিমি' }
+      thanchi:  { name: 'থানচি', dist: '৮২০ মি', km: '০.৮২ কিমি' },
+      sangu:    { name: 'সাঙ্গু ভ্যালি', dist: '৭৬০ মি', km: '০.৭৬ কিমি' },
+      srimangal: { name: 'শ্রীমঙ্গল', dist: '৭২০ মি', km: '০.৭২ কিমি' },
+      haor:     { name: 'হাওর পাড়', dist: '৭০০ মি', km: '০.৭০ কিমি' },
+      coxs:     { name: 'কক্সবাজার', dist: '৭২০ মি', km: '০.৭২ কিমি' }
     };
     const updateRouteCarousel = (rk) => {
       const m = ROUTE_META[rk] || ROUTE_META.nilachal;
@@ -2615,7 +2726,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
     syncDriverUI();
     document.getElementById('inp-banner').addEventListener('input', (e) => { currentBannerText = e.target.value; redrawBanner(); });
     document.getElementById('inp-plate').addEventListener('input', (e) => { currentPlateText = e.target.value; redrawPlate(); });
-    const PAINT_MAP = { original: null, red: 0xc81e1e, blue: 0x0284c7, gold: 0xd97706, green: 0x059669, black: 0x18181b };
+    const PAINT_MAP = { original: null, red: 0xc81e1e, blue: 0x0284c7, gold: 0xd97706, green: 0x059669, black: 0x18181b, boishakh: 0xc8102e };
     document.querySelectorAll('.paint-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         const hex = PAINT_MAP[btn.dataset.paint];
@@ -3643,5 +3754,6 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
   <script src="js/garage-visual.js"></script>
   <script src="js/ghost.js"></script>
   <script src="js/pwa.js"></script>
+  <script src="js/phase-a.js"></script>
 </body>
 </html>
