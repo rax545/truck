@@ -2631,7 +2631,9 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
     // ==================== WORLD BUILDER (Bandarban Red Mud Hill Road!) ====================
     let mudZones = [];
     let coins = [], fogWisps = [], puddles = [], swayTrees = [], birds = [], animals = [], rainDrops = null, rainVelArr = null;
+    let worldBuiltKey = null;
     function buildWorld() {
+      worldBuiltKey = routeKey;
       disposeWorldGroup();
       while (worldGroup.children.length) worldGroup.remove(worldGroup.children[0]);
       while (pickupGroup.children.length) pickupGroup.remove(pickupGroup.children[0]);
@@ -3506,8 +3508,9 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
     function startGame() {
       enterFullscreenLandscape();
       document.documentElement.classList.add('playing');
-      route = ROUTES[routeKey]; buildWorld(); spawnCargo(); resetTruck(0);
-      try { renderer.compile(scene, camera); } catch (e) {}
+      route = ROUTES[routeKey];
+      if (worldBuiltKey !== routeKey) buildWorld();
+      spawnCargo(); resetTruck(0);
       runStartT = performance.now();
       fuelLvl = 100; emptyT = 0; pumpsUsed.clear(); cpPassed.clear();
       engineHeat = 0; drowsiness = 0; limpMode = false; heatWarned = false; tireWarned = false; drowseWarned = false;
@@ -4907,6 +4910,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       spawnCargo(); resetTruck(0);
       document.getElementById('loading-overlay').classList.add('hidden');
       document.getElementById('menu-overlay').classList.remove('hidden');
+      setTimeout(() => { try { renderer.compile(scene, camera); } catch (e) {} }, 500);   // মেনু পড়ার সময় একবার shader compile
       if (rafId) cancelAnimationFrame(rafId);
       lastT = performance.now(); rafId = requestAnimationFrame(loop);
       } catch (e) {
