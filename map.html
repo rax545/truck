@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>রাস্তা · বাংলাদেশ সড়ক মানচিত্র — OpenStreetMap</title>
+<meta name="description" content="OpenStreetMap-এর মুক্ত ডেটায় বাংলাদেশের সড়ক যোগাযোগ মানচিত্র — জেলা ও থানার সার্চ, A→B রুট, দূরত্ব ও সময়। Truck গেমের অংশ।" />
+<meta name="theme-color" content="#101820" />
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+<style>
+  :root{ --panel:#131c26; --panel2:#1c2733; --amber:#fbbf24; --line:rgba(251,191,36,.25); }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ margin:0; height:100%; background:#0b1118; font-family:'Hind Siliguri','Noto Sans Bengali',system-ui,sans-serif; }
+  #app{ position:fixed; inset:0; display:flex; flex-direction:column; }
+  header{ display:flex; align-items:center; justify-content:space-between; gap:8px;
+    padding:8px 12px; background:linear-gradient(180deg,#141d28,#101820);
+    border-bottom:1.5px solid var(--line); color:#fde68a; z-index:1000; flex:0 0 auto; }
+  .brand{ display:flex; align-items:center; gap:10px; min-width:0; }
+  .brand .pin{ font-size:22px; line-height:1; }
+  .brand h1{ margin:0; font-size:16px; font-weight:800; letter-spacing:.02em; white-space:nowrap; }
+  .brand small{ display:block; font-size:9px; color:#d6c48a; font-weight:600; letter-spacing:.12em; }
+  .back-btn{ display:inline-flex; align-items:center; gap:6px; text-decoration:none; color:#101820;
+    background:var(--amber); border-radius:10px; padding:6px 12px; font-size:11px; font-weight:800;
+    border:1px solid #b45309; box-shadow:0 2px 0 #92600e; white-space:nowrap; }
+  .back-btn:active{ transform:translateY(1px); box-shadow:none; }
+
+  #map{ position:relative; flex:1 1 auto; background:#0e2233; }
+  .leaflet-container{ font-family:inherit; }
+
+  /* ---- search panel (floating) ---- */
+  #panel{ position:absolute; z-index:900; top:10px; left:10px; width:min(340px, calc(100vw - 20px));
+    background:var(--panel); border:1.5px solid var(--line); border-radius:16px; color:#f4f0e6;
+    box-shadow:0 16px 40px rgba(0,0,0,.55); overflow:hidden; }
+  #panel-head{ display:flex; align-items:center; justify-content:space-between; gap:6px;
+    padding:7px 10px; cursor:pointer; user-select:none; background:var(--panel2); }
+  #panel-head .t{ font-size:12px; font-weight:800; color:#fde68a; }
+  #panel-head .chev{ font-size:11px; color:#a8b3c0; transition:transform .2s; }
+  #panel.collapsed #panel-body{ display:none; }
+  #panel.collapsed #panel-head .chev{ transform:rotate(-90deg); }
+  #panel-body{ padding:10px; max-height:58vh; overflow:auto; }
+  .field{ position:relative; margin-bottom:6px; }
+  .field .letter{ position:absolute; left:9px; top:50%; transform:translateY(-50%);
+    width:18px; height:18px; border-radius:50%; font-size:11px; font-weight:900;
+    display:flex; align-items:center; justify-content:center; color:#0b1118; }
+  .a-pin{ background:#34d399; } .b-pin{ background:#f87171; }
+  .field input{ width:100%; background:#0d141d; border:1.5px solid rgba(255,255,255,.14);
+    color:#f4f0e6; border-radius:11px; padding:9px 10px 9px 33px; font-size:13px; outline:none; }
+  .field input:focus{ border-color:var(--amber); }
+  .swap-row{ display:flex; justify-content:center; margin:-2px 0 6px; }
+  #swap{ border:1px solid rgba(255,255,255,.2); background:#22303f; color:#fbbf24; width:30px; height:30px;
+    border-radius:50%; font-size:15px; cursor:pointer; }
+  #go{ width:100%; border:0; border-radius:12px; padding:11px 10px; font-size:14px; font-weight:900;
+    background:linear-gradient(180deg,#fcd34d,#f59e0b); color:#231300; cursor:pointer;
+    box-shadow:0 3px 0 #92600e; letter-spacing:.02em; }
+  #go:active{ transform:translateY(2px); box-shadow:none; }
+  #go:disabled{ opacity:.6; cursor:wait; }
+
+  .chips{ display:flex; flex-wrap:wrap; gap:5px; margin:8px 0 2px; }
+  .chip{ font-size:10px; font-weight:700; color:#ffe9a8; background:rgba(251,191,36,.12);
+    border:1px solid var(--line); border-radius:999px; padding:4px 9px; cursor:pointer; }
+  .chip:hover{ background:rgba(251,191,36,.22); }
+
+  #result{ display:none; margin-top:8px; }
+  .res-card{ background:#0d1a12; border:1.5px solid rgba(52,211,153,.4); border-radius:12px; padding:9px 10px; }
+  .res-path{ font-size:11.5px; color:#a7f3d0; font-weight:700; line-height:1.35; margin-bottom:4px; }
+  .res-nums{ display:flex; gap:14px; align-items:baseline; }
+  .res-nums b{ font-size:21px; color:#34d399; }
+  .res-nums span{ font-size:10px; color:#86b8a1; }
+  .alt{ margin-top:6px; font-size:10px; }
+  .alt button{ background:none; border:1px dashed rgba(255,255,255,.25); color:#d9e4ee; border-radius:8px;
+    padding:3px 7px; font-size:10px; cursor:pointer; margin-right:5px; }
+  .alt button.on{ border-color:var(--amber); color:var(--amber); }
+
+  #err{ display:none; margin-top:8px; font-size:11px; color:#fecaca; background:#3b0d0d;
+    border:1.5px solid rgba(248,113,113,.4); border-radius:10px; padding:8px 9px; line-height:1.5; }
+  #hint{ font-size:9.5px; color:#94a6b8; margin-top:8px; line-height:1.5; }
+
+  footer{ flex:0 0 auto; display:flex; justify-content:space-between; align-items:center; gap:8px;
+    background:#0d141d; border-top:1px solid rgba(255,255,255,.08); color:#8fa3b8;
+    font-size:8.5px; padding:5px 10px; line-height:1.5; }
+  footer a{ color:#ffd76a; text-decoration:none; }
+  footer .game-link{ color:#fcd34d; font-weight:800; white-space:nowrap; }
+  .pin-marker{ font-size:26px; transform:translate(-50%,-100%); filter:drop-shadow(0 2px 2px rgba(0,0,0,.6)); }
+  @media (max-width:640px){
+    .brand h1{ font-size:13px; } .brand small{ font-size:8px; }
+    .back-btn{ font-size:10px; padding:6px 9px; }
+    footer{ font-size:7px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">
+      <div class="pin">🗺️</div>
+      <div>
+        <h1>রাস্তা <span style="color:#a8b3c0;font-weight:600">· rasata.map</span></h1>
+        <small>বাংলাদেশ সড়ক মানচিত্র · OPENSTREETMAP</small>
+      </div>
+    </div>
+    <a class="back-btn" href="index.html">🚛 গেমে ফিরুন</a>
+  </header>
+
+  <div id="map" role="application" aria-label="বাংলাদেশের ইন্টার‍্যাক্টিভ সড়ক মানচিত্র">
+    <div id="panel">
+      <div id="panel-head" role="button" aria-expanded="true" tabindex="0">
+        <span class="t">🧭 কোথা থেকে কোথায় যাবেন?</span>
+        <span class="chev">▼</span>
+      </div>
+      <div id="panel-body">
+        <div class="field">
+          <span class="letter a-pin">A</span>
+          <input id="from" list="bd-places" value="ঢাকা" placeholder="কোথা থেকে — যেমন: ঢাকা, থানচি…" autocomplete="off" />
+        </div>
+        <div class="swap-row"><button id="swap" type="button" aria-label="উল্টো করো">⇅</button></div>
+        <div class="field" style="margin-bottom:8px">
+          <span class="letter b-pin">B</span>
+          <input id="to" list="bd-places" value="চট্টগ্রাম" placeholder="কোথায় — যেমন: কক্সবাজার, শ্রীমঙ্গল…" autocomplete="off" />
+        </div>
+        <datalist id="bd-places"></datalist>
+        <button id="go" type="button">🛣️ রুট দেখাও</button>
+
+        <div class="chips" id="quick">
+          <button class="chip" data-a="ঢাকা" data-b="চট্টগ্রাম">ঢাকা→চট্টগ্রাম</button>
+          <button class="chip" data-a="চট্টগ্রাম" data-b="কক্সবাজার">চট্টগ্রাম→কক্সবাজার</button>
+          <button class="chip" data-a="ঢাকা" data-b="Sreemangal">ঢাকা→শ্রীমঙ্গল</button>
+          <button class="chip" data-a="ঢাকা" data-b="কক্সবাজার">ঢাকা→কক্সবাজার</button>
+        </div>
+
+        <div id="result">
+          <div class="res-card">
+            <div class="res-path" id="res-path"></div>
+            <div class="res-nums">
+              <div><b id="res-km">০</b> <span>কিমি</span></div>
+              <div><b id="res-time">০</b> <span id="res-time-unit">মিনিট</span></div>
+            </div>
+            <div class="alt" id="res-alt"></div>
+          </div>
+        </div>
+        <div id="err"></div>
+        <div id="hint">সার্চ: যে কোনো জেলা বা থানার নাম (বাংলা/English)। রুট OpenStreetMap-ভিত্তিক <b>OSRM</b> পাবলিক সার্ভার থেকে আঁকা — ভারী ব্যবহার নয়। ম্যাপ-টাইল © OpenStreetMap contributors।</div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <span>ডেটা: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL) · সীমানা © geoBoundaries/BBS (CC BY 4.0) · রাউটিং: OSRM পাবলিক API · আনুমানিক সড়ক দূরত্ব</span>
+    <a class="game-link" href="index.html">🚛 ট্রাক গেম →</a>
+  </footer>
+</div>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script>
+(function () {
+  'use strict';
+  var BN = '০১২৩৪৫৬৭৮৯';
+  function toBn(s) { return String(s).replace(/[0-9]/g, function (d) { return BN[+d]; }); }
+
+  var map = L.map('map', { zoomControl: false, minZoom: 6, maxZoom: 18, zoomSnap: 0.5,
+    maxBounds: [[19.3, 86.2], [27.6, 94.8]], maxBoundsViscosity: 0.7,
+    attributionControl: true, worldCopyJump: false });
+  map.attributionControl.setPrefix(false);
+  L.control.zoom({ position: 'bottomright' }).addTo(map);
+  var osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
+  }).addTo(map);
+  osm.on('tileerror', function () { showErr('ম্যাপ-টাইল লোড হয়নি — ইন্টারনেট সংযোগ দরকার। থানা/জেলা সার্চ ও রুট চেষ্টা করা যাবে।'); });
+  map.setView([23.75, 90.35], 7);
+
+  // ---------- places (544 upazilas, geoBoundaries/BBS centroids) ----------
+  var places = [], byId = {};
+  fetch('map-data/bd-places.json').then(function (r) { return r.json(); }).then(function (list) {
+    places = list;
+    var dl = document.getElementById('bd-places');
+    var html = '';
+    list.forEach(function (p, i) {
+      var label = (p.b ? p.b + ' · ' : '') + p.n + (p.d ? ' (' + (p.db || p.d) + ')' : '');
+      p._label = label; p._i = i;
+      html += '<option value="' + escapeHtml(label) + '"></option>';
+    });
+    dl.innerHTML = html;
+  }).catch(function () { showErr('স্থান-তালিকা লোড হয়নি (map-data/bd-places.json)।'); });
+
+  function escapeHtml(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+  function findPlace(q) {
+    if (!q) return null;
+    q = q.trim().toLowerCase();
+    if (!q) return null;
+    var exact = places.find(function (p) { return p._label && p._label.toLowerCase() === q; });
+    if (exact) return exact;
+    var starts = places.filter(function (p) {
+      return p.n.toLowerCase().indexOf(q) === 0 || (p.b && p.b.indexOf(q) === 0) ||
+             (p.d && p.d.toLowerCase().indexOf(q) === 0);
+    });
+    if (starts.length) return starts[0];
+    var anywhere = places.filter(function (p) {
+      return p.n.toLowerCase().indexOf(q) >= 0 || (p.b && p.b.indexOf(q) >= 0) || (p.d && p.d.toLowerCase().indexOf(q) >= 0) || (p.db && p.db.indexOf(q) >= 0);
+    });
+    anywhere.sort(function (a, b) { return a.n.length - b.n.length; });
+    return anywhere[0] || null;
+  }
+
+  // ---------- markers & route ----------
+  var pinA = null, pinB = null, routeCasing = null, routeLine = null, currentAlts = [];
+  function pinIcon(which) {
+    return L.divIcon({ className: '', html: '<div class="pin-marker">' + (which === 'A' ? '🟢' : '🔴') + '</div>',
+      iconSize: [0, 0], iconAnchor: [0, 0] });
+  }
+  function setPin(which, latlng) {
+    if (which === 'A') { if (pinA) map.removeLayer(pinA); pinA = L.marker(latlng, { icon: pinIcon('A'), interactive: false }).addTo(map); }
+    else { if (pinB) map.removeLayer(pinB); pinB = L.marker(latlng, { icon: pinIcon('B'), interactive: false }).addTo(map); }
+  }
+  function clearRoute() {
+    if (routeCasing) { map.removeLayer(routeCasing); routeCasing = null; }
+    if (routeLine) { map.removeLayer(routeLine); routeLine = null; }
+  }
+  function drawRoute(coords, altCoords) {
+    clearRoute();
+    routeCasing = L.polyline(coords, { color: '#ffffff', weight: 9, opacity: 0.9, lineJoin: 'round' }).addTo(map);
+    routeLine = L.polyline(coords, { color: '#2563eb', weight: 5, opacity: 0.95, lineJoin: 'round' }).addTo(map);
+    map.fitBounds(routeLine.getBounds(), { padding: [48, 48] });
+  }
+
+  var resultBox = document.getElementById('result');
+  var resPath = document.getElementById('res-path');
+  var resKm = document.getElementById('res-km');
+  var resTime = document.getElementById('res-time');
+  var resTimeUnit = document.getElementById('res-time-unit');
+  var resAlt = document.getElementById('res-alt');
+  var errBox = document.getElementById('err');
+  function showErr(msg) { errBox.textContent = msg; errBox.style.display = 'block'; }
+  function hideErr() { errBox.style.display = 'none'; errBox.textContent = ''; }
+
+  function fmtDurationBN(sec) {
+    var m = Math.round(sec / 60);
+    if (m < 60) return { n: toBn(m), u: 'মিনিট' };
+    var h = Math.floor(m / 60), rm = m % 60;
+    return { n: toBn(h) + ' ঘণ্টা ' + toBn(rm), u: 'মিনিট' };
+  }
+
+  var goBtn = document.getElementById('go');
+  function computeRoute() {
+    hideErr();
+    var a = findPlace(document.getElementById('from').value);
+    var b = findPlace(document.getElementById('to').value);
+    if (!a || !b) { showErr('যাত্রাবিন্দু/গন্তব্য চেনা গেল না — তালিকা থেকে বেছে নিন বা সঠিক নাম লিখুন।'); return; }
+    if (a === b) { showErr('শুরু আর শেষ একই জায়গা!'); return; }
+    goBtn.disabled = true; goBtn.textContent = '🛣️ হিসাব হচ্ছে…';
+    setPin('A', [a.lat, a.lng]); setPin('B', [b.lat, b.lng]);
+    var url = 'https://router.project-osrm.org/route/v1/driving/' +
+      a.lng + ',' + a.lat + ';' + b.lng + ',' + b.lat +
+      '?overview=full&geometries=geojson&steps=false&alternatives=2';
+    var ctrl = new AbortController();
+    var timer = setTimeout(function () { ctrl.abort(); }, 15000);
+    fetch(url, { signal: ctrl.signal })
+      .then(function (r) { if (!r.ok) throw new Error('OSRM HTTP ' + r.status); return r.json(); })
+      .then(function (data) {
+        clearTimeout(timer);
+        if (!data || data.code !== 'Ok' || !data.routes || !data.routes.length) throw new Error('no route');
+        currentAlts = data.routes;
+        pickRoute(0, a, b);
+      })
+      .catch(function (e) {
+        clearTimeout(timer);
+        // fallback: সরলরেখা — হিসেবে "আনুমানিক"
+        var line = [[a.lat, a.lng], [b.lat, b.lng]];
+        clearRoute();
+        routeCasing = L.polyline(line, { color: '#ffffff', weight: 6, opacity: 0.8, dashArray: '1 8' }).addTo(map);
+        routeLine = L.polyline(line, { color: '#f59e0b', weight: 3, opacity: 0.95, dashArray: '6 10' }).addTo(map);
+        map.fitBounds(L.latLngBounds(line), { padding: [60, 60] });
+        var R = 6371, toRad = Math.PI / 180;
+        var dLat = (b.lat - a.lat) * toRad, dLng = (b.lng - a.lng) * toRad;
+        var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a.lat * toRad) * Math.cos(b.lat * toRad) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+        var km = 2 * R * Math.asin(Math.min(1, Math.sqrt(h))) * 1.28;   // সড়ক-পথ বক্রতা ফ্যাক্টর ~১.২৮
+        var mins = km / 38 * 60;   // গড় গতি ৩৮ কিমি/ঘণ্টা
+        resPath.textContent = (a.b || a.n) + ' → ' + (b.b || b.n) + ' (সরাসরি রেখা, আনুমানিক)';
+        resKm.textContent = toBn(km.toFixed(1));
+        resTime.textContent = toBn(Math.round(mins));
+        resTimeUnit.textContent = 'মিনিট (আনুমানিক)';
+        resAlt.innerHTML = '';
+        resultBox.style.display = 'block';
+        showErr('OSRM রুট সার্ভারে সংযোগ হয়নি (' + (e && e.name === 'AbortError' ? 'সময় পেরিয়ে গেছে' : 'নেটওয়ার্ক/সীমা') + ') — সরলরেখা দেখানো হয়েছে; দূরত্ব সড়ক-গুণক দিয়ে আনুমানিক।');
+      })
+      .finally(function () { goBtn.disabled = false; goBtn.textContent = '🛣️ রুট দেখাও'; });
+  }
+
+  function pickRoute(idx, a, b) {
+    var r = currentAlts[idx];
+    var coords = r.geometry.coordinates.map(function (c) { return [c[1], c[0]]; });
+    drawRoute(coords);
+    var t = fmtDurationBN(r.duration);
+    resPath.textContent = (a.b || a.n) + ' → ' + (b.b || b.n);
+    resKm.textContent = toBn((r.distance / 1000).toFixed(1));
+    resTime.textContent = t.n;
+    resTimeUnit.textContent = t.u;
+    if (currentAlts.length > 1) {
+      resAlt.innerHTML = 'অন্য রুট: ' + currentAlts.map(function (alt, i) {
+        var km = (alt.distance / 1000).toFixed(0);
+        var mm = Math.round(alt.duration / 60);
+        var hh = Math.floor(mm / 60), rm = mm % 60;
+        var tt = hh > 0 ? (toBn(hh) + 'ঘণ্টা ' + toBn(rm) + 'মি') : (toBn(rm) + 'মি');
+        return '<button type="button" data-idx="' + i + '" class="' + (i === idx ? 'on' : '') + '">রুট ' + toBn(i + 1) + ' · ' + toBn(km) + ' কিমি · ' + tt + '</button>';
+      }).join('');
+      Array.prototype.forEach.call(resAlt.querySelectorAll('button'), function (btn) {
+        btn.addEventListener('click', function () { pickRoute(+btn.getAttribute('data-idx'), a, b); });
+      });
+    } else {
+      resAlt.innerHTML = '';
+    }
+    resultBox.style.display = 'block';
+  }
+
+  goBtn.addEventListener('click', computeRoute);
+  document.getElementById('swap').addEventListener('click', function () {
+    var f = document.getElementById('from'), t = document.getElementById('to');
+    var tmp = f.value; f.value = t.value; t.value = tmp;
+  });
+  document.getElementById('quick').addEventListener('click', function (ev) {
+    var chip = ev.target.closest('.chip'); if (!chip) return;
+    document.getElementById('from').value = chip.getAttribute('data-a');
+    document.getElementById('to').value = chip.getAttribute('data-b');
+    computeRoute();
+  });
+  ['from', 'to'].forEach(function (id) {
+    document.getElementById(id).addEventListener('keydown', function (ev) { if (ev.key === 'Enter') computeRoute(); });
+  });
+
+  var panel = document.getElementById('panel');
+  var panelHead = document.getElementById('panel-head');
+  panelHead.addEventListener('click', function () {
+    panel.classList.toggle('collapsed');
+    panelHead.setAttribute('aria-expanded', String(!panel.classList.contains('collapsed')));
+  });
+  panelHead.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); panelHead.click(); } });
+})();
+</script>
+</body>
+</html>

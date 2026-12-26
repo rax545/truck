@@ -245,6 +245,8 @@
         </div>
         <button id="route-danger-toggle" type="button" class="w-full py-1.5 rounded-xl border border-red-400/40 bg-red-400/10 hover:bg-red-400/20 text-red-300 text-[10px] font-bold cursor-pointer transition-colors">⚠ বিপজ্জনক পাহাড়ি রুট লুকাও</button>
         <button id="btn-open-map" type="button" class="w-full py-1.5 rounded-xl border border-amber-400/40 bg-amber-400/10 hover:bg-amber-400/20 text-amber-200 text-[11px] font-bold cursor-pointer transition-colors">🗺 সম্পূর্ণ রুট মানচিত্র দেখো</button>
+        <button id="btn-convoy" type="button" class="w-full py-1.5 rounded-xl border border-sky-400/40 bg-sky-400/10 hover:bg-sky-400/20 text-sky-200 text-[11px] font-bold cursor-pointer transition-colors">🚛 কনভয় — ৪ জন একসাথে, এক রুটে দৌড়</button>
+        <a href="map.html" class="block w-full py-1.5 rounded-xl border border-emerald-400/40 bg-emerald-400/10 hover:bg-emerald-400/20 text-emerald-200 text-[11px] font-bold text-center transition-colors" style="text-decoration:none">🗺️ রাস্তার ম্যাপ (OSM) — পুরো বাংলাদেশ, A→B রুট</a>
       </div>
 
       <!-- Tab: Garage / Customizer -->
@@ -519,6 +521,59 @@
     </div>
   </div>
 
+
+
+  <!-- Convoy Overlay — ৪ জন একসাথে (PeerJS/WebRTC) -->
+  <div id="convoy-overlay" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/70 backdrop-blur-sm">
+    <div class="rounded-2xl w-full max-w-sm overflow-hidden" style="background:linear-gradient(165deg,#1d2733 0%,#131b25 100%);border:2px solid rgba(125,211,252,.35);box-shadow:0 24px 60px rgba(0,0,0,.65)">
+      <div class="flex items-center justify-between px-3.5 pt-2.5 pb-1.5 border-b border-sky-400/15">
+        <div>
+          <div class="text-[8px] font-bold tracking-[0.22em] text-sky-300/80">PEERJS · WebRTC · রুম কোড</div>
+          <h3 class="text-base font-black text-sky-100 leading-tight">🚛 কনভয় — ৪ জন একসাথে<br/><span class="text-[10px] font-bold text-slate-400">সব গন্তব্যে একই সাথে রওনা, সবার ট্রাক লাইভে</span></h3>
+        </div>
+        <button id="convoy-close" type="button" aria-label="বন্ধ করো" class="w-8 h-8 rounded-full font-black text-sky-100 cursor-pointer shrink-0" style="background:rgba(125,211,252,.12);border:1.5px solid rgba(125,211,252,.35)">✕</button>
+      </div>
+      <div class="px-3.5 py-3 space-y-2.5">
+        <div>
+          <label for="convoy-name" class="block text-[9px] font-bold text-slate-400 mb-1">ড্রাইভারের নাম</label>
+          <input id="convoy-name" type="text" maxlength="14" placeholder="যেমন: ওস্তাদ করিম" autocomplete="off"
+            class="w-full px-2.5 py-2 rounded-lg bg-black/55 border border-sky-400/30 text-sky-100 text-xs focus:outline-none focus:border-sky-400" />
+        </div>
+        <button id="convoy-host" type="button" class="w-full py-2.5 rounded-xl font-black text-sm text-slate-950 cursor-pointer transition-transform hover:scale-[1.02]" style="background:linear-gradient(180deg,#7dd3fc,#38bdf8);box-shadow:0 3px 0 #0369a1">🚩 যাত্রা শুরু করো (হোস্ট)</button>
+        <div class="flex items-center gap-2 text-[9px] text-slate-500"><span class="flex-1 h-px bg-white/10"></span>অথবা কোড দিয়ে যোগ দাও<span class="flex-1 h-px bg-white/10"></span></div>
+        <div class="flex gap-2">
+          <input id="convoy-code" type="text" maxlength="5" placeholder="ABCDE" autocomplete="off" autocapitalize="characters"
+            class="flex-1 min-w-0 px-2.5 py-2 rounded-lg bg-black/55 border border-white/15 text-center tracking-[0.4em] font-black text-amber-200 text-base focus:outline-none focus:border-amber-400" />
+          <button id="convoy-join-btn" type="button" class="px-4 py-2 rounded-lg bg-amber-400 text-slate-950 text-xs font-black cursor-pointer hover:bg-amber-300">যোগ দাও</button>
+        </div>
+        <div id="convoy-code-panel" class="hidden rounded-xl border border-sky-400/25 bg-sky-400/5 p-2.5 text-center space-y-1.5">
+          <div class="text-[9px] font-bold text-sky-300">তোমার কনভয় কোড — ৩ বন্ধুকে পাঠাও</div>
+          <div id="convoy-code-big" class="text-3xl font-black tracking-[0.35em] text-amber-300 font-mono select-all">·····</div>
+          <div id="convoy-share-link" class="text-[8.5px] text-slate-400 break-all select-all"></div>
+          <div class="flex gap-2 justify-center pt-0.5">
+            <button id="convoy-copy-code" type="button" class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 text-[10px] font-bold cursor-pointer">কোড কপি</button>
+            <button id="convoy-copy-link" type="button" class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 text-[10px] font-bold cursor-pointer">লিংক কপি</button>
+          </div>
+        </div>
+        <div id="convoy-roster" class="rounded-xl border border-white/10 bg-black/30 px-2.5 py-1.5"></div>
+        <button id="convoy-start-run" type="button" class="hidden w-full py-2.5 rounded-xl font-black text-sm text-slate-950 cursor-pointer" style="background:linear-gradient(180deg,#fcd34d,#f59e0b);box-shadow:0 3px 0 #92600e">🚩 যাত্রা শুরু! (২/৪)</button>
+        <div id="convoy-status" class="text-[10px] text-emerald-300 min-h-[14px]"></div>
+        <p class="text-[8.5px] leading-snug text-slate-500">হোস্ট যে রুট বাছাই করে সেটাই সবাই চালাবে · ইন্টারনেট লাগে (WebRTC) · বন্ধুদের ট্রাক ভূত-গাড়ির মতো দেখা যাবে — সংঘর্ষ/ট্রাফিক হবে না · হোস্ট বের হয়ে গেলে কনভয় ভেঙে যাবে</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Convoy Result Overlay -->
+  <div id="convoy-result-overlay" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/70 backdrop-blur-sm">
+    <div class="rounded-2xl w-full max-w-xs overflow-hidden text-center" style="background:linear-gradient(165deg,#1d2733,#131b25);border:2px solid rgba(251,191,36,.45);box-shadow:0 24px 60px rgba(0,0,0,.65)">
+      <div class="px-4 pt-4 pb-2">
+        <div class="text-3xl">🏁</div>
+        <h3 class="text-lg font-black text-amber-300">কনভয় ফলাফল</h3>
+      </div>
+      <div id="convoy-result-list" class="px-4 pb-3 text-left text-amber-100 text-[13px] font-bold"></div>
+      <button id="convoy-result-close" type="button" class="w-full py-2.5 bg-amber-400 text-slate-950 text-sm font-black cursor-pointer hover:bg-amber-300">বন্ধ করো</button>
+    </div>
+  </div>
 
   <!-- Route Map Overlay — হাতের আঁকা বান্দরবান জেলার মানচিত্র -->
   <div id="map-overlay" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/70 backdrop-blur-sm">
@@ -4651,5 +4706,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
   <script src="js/phase-b.js"></script>
   <script src="js/flood.js"></script>
   <script src="js/phase-c.js"></script>
+  <script src="vendor/peerjs/peerjs.min.js"></script>
+  <script src="js/convoy.js"></script>
 </body>
 </html>
