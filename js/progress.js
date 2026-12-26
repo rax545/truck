@@ -253,6 +253,41 @@
     } catch (e) { toastSafe('শেয়ার করা গেলো না'); }
   }
 
+  // ---- screenshot share ----
+  function sharePhoto() {
+    var btn = el('btn-share-photo'); if (btn) btn.disabled = true;
+    var finish = function () { if (btn) btn.disabled = false; };
+    try {
+      var c = document.getElementById('game-canvas') || document.querySelector('canvas');
+      if (!c || !c.toBlob) { toastSafe('ছবি নেওয়া গেলো না'); finish(); return; }
+      c.toBlob(function (blob) {
+        if (!blob) { toastSafe('ছবি নেওয়া গেলো না'); finish(); return; }
+        var routeName = 'নীলাচল', drv = 'ওস্তাদ';
+        try { if (window.BBX) { routeName = (BBX.route && BBX.route.name) || routeName; var d = BBX.driverName; if (d && String(d).trim()) drv = 'ওস্তাদ ' + String(d).trim(); } } catch (e) {}
+        var text = '🚛 বান্দরবান এক্সপ্রেস — ' + routeName + ' রুট | ' + drv + '\n#বান্দরবানএক্সপ্রেস';
+        var shared = false;
+        try {
+          if (navigator.canShare) {
+            var file = new File([blob], 'bandarban-express.png', { type: 'image/png' });
+            var data = { files: [file], title: 'বান্দরবান এক্সপ্রেস', text: text };
+            if (navigator.canShare(data)) { navigator.share(data).catch(function () {}); shared = true; }
+          }
+        } catch (e) {}
+        if (!shared) {
+          try {
+            var a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'bandarban-express.png';
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+            setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+            toastSafe('ছবি ডাউনলোড হয়েছে');
+          } catch (e) { toastSafe('শেয়ার করা গেলো না'); }
+        }
+        finish();
+      }, 'image/png');
+    } catch (e) { toastSafe('ছবি নেওয়া গেলো না'); finish(); }
+  }
+
   // ---- wiring ----
   window.__bbxRefreshAch = renderAchTab;
 
@@ -261,6 +296,8 @@
     renderAchTab();
     var shareBtn = el('btn-share-result');
     if (shareBtn) shareBtn.addEventListener('click', shareResult);
+    var photoBtn = el('btn-share-photo');
+    if (photoBtn) photoBtn.addEventListener('click', sharePhoto);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire);
   else wire();

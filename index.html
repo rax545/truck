@@ -166,6 +166,7 @@
            style="text-shadow: 0 2px 6px rgba(0,0,0,0.85);">
         বান্দরবান এক্সপ্রেস • ISUZU D-MAX
       </div>
+      <div class="text-[8px] font-bold text-emerald-300/80 tracking-[0.18em] mt-0.5" style="text-shadow: 0 2px 6px rgba(0,0,0,0.85);">✨ AI দিয়ে তৈরি বাংলা থ্রিডি গেম</div>
     </div>
 
     <!-- First-visit Welcome Card (একবারই দেখায়) -->
@@ -421,6 +422,7 @@
           <button data-w="storm" class="py-1.5 rounded-lg bg-white/10 border-2 border-transparent text-[11px] font-bold cursor-pointer">ঝড়</button>
         </div>
       </div>
+      <div class="text-[8px] text-stone-600 text-center pt-0.5 select-none">বিল্ড bbx-v25</div>
       </div><!-- /menu-settings-group -->
       <div class="flex gap-2 mt-2">
         <button id="btn-free" type="button" class="w-[101px] sm:w-[120px] py-1.5 rounded-lg bg-black/45 border border-white/20 text-[11px] font-bold text-stone-200 cursor-pointer hover:bg-black/60 hover:text-white">🌲 ফ্রি রাইড</button>
@@ -936,6 +938,7 @@
           </div>
         </div>
         <div class="flex gap-2"><button id="btn-retry" class="flex-1 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-stone-950 font-bold text-sm cursor-pointer">আবার খেলো</button><button id="btn-share-result" class="flex-1 py-2.5 rounded-xl bg-sky-500/80 hover:bg-sky-400 text-white font-bold text-sm cursor-pointer">📤 শেয়ার</button></div>
+        <button id="btn-share-photo" type="button" class="w-full py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-stone-200 text-[12px] font-bold cursor-pointer mt-1">📸 গেমের ছবি শেয়ার করো</button>
         <button id="btn-end-menu" class="w-full py-2 rounded-xl bg-white/10 hover:bg-white/20 text-stone-200 font-bold text-sm cursor-pointer">মূল মেনু</button>
       </div>
     </div>
@@ -958,7 +961,7 @@ const TIERS = {
 if (IS_MOBILE) {
   TIERS.HIGH.pr = 1.0; TIERS.HIGH.aa = false; TIERS.HIGH.shadows = false; TIERS.HIGH.mist = false; TIERS.HIGH.treeStep = 16;
   TIERS.MID.pr = 0.85; TIERS.MID.treeStep = 17; TIERS.MID.mist = false;
-  TIERS.LOW.pr = 0.5;
+  TIERS.LOW.pr = 0.6;
 }
 // ============ WORLD PLACEMENTS — scaled dynamically to FINISH_Z (no 720 m hardcoded arrays) ============
 let BRIDGE_ZS = [], PUMP_Z = [], MUD_RANGES = [], SHOP_ZS = [], CHECKPOINT_ZS = [], LSCALE = 1;
@@ -1036,8 +1039,7 @@ const TIER_ORDER = ['LOW', 'MID', 'HIGH'];
 function detectTier() {
   if (!IS_MOBILE) return 'HIGH';
   const mem = navigator.deviceMemory || 4, cores = navigator.hardwareConcurrency || 4;
-  if (mem >= 4 && cores >= 6) return 'MID';   // ফোনে সর্বোচ্চ MID (HIGH অত্যন্ত ভারী)
-  return 'LOW';
+  return 'LOW';   // ফোন সবসময় LOW থেকে শুরু; ফ্রেম ভালো থাকলে adaptive নিজেই MID-এ উঠবে
 }
 let START_TIER = detectTier();
 let qTier = START_TIER;
@@ -1415,7 +1417,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
 
     // ==================== THREE.JS SCENE ====================
     const canvas = document.getElementById('game-canvas');
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: TIERS[qTier].aa, powerPreference: 'high-performance' });
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: TIERS[qTier].aa, powerPreference: 'high-performance', preserveDrawingBuffer: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, TIERS[qTier].pr));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.shadowMap.enabled = TIERS[qTier].shadows;
@@ -1425,7 +1427,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
     renderer.outputEncoding = THREE.sRGBEncoding;
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0xc4cfc4, 0.0024);
+    scene.fog = new THREE.FogExp2(0xcfccc2, qTier === 'LOW' ? 0.0034 : qTier === 'MID' ? 0.0028 : 0.0024);
     const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.25, 680);
 
     const hemiLight = new THREE.HemisphereLight(0xd9eef7, 0x3b2f20, 0.95);
@@ -2030,6 +2032,56 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
     // Dispose everything the previous route owned (geometries, materials and their textures)
     const SHARED_TEX = new Set();   // globals reused across route rebuilds — never dispose these
     SHARED_TEX.add(groundTex).add(leafTex).add(mistTex).add(rainTex).add(bannerTex).add(plateTex);
+
+    // ==================== AI-GENERATED ENHANCEMENT (progressive) ====================
+    // Photo-detailed laterite blended over the procedural soil canvas; AI cloud sprites
+    // ride the sky dome. If any file is missing/blocked the procedural look stays, and
+    // nothing here ever blocks boot. Route rebuilds/dispose never touch these.
+    (function applyAIEnhancement() {
+      const aiLoader = new THREE.TextureLoader();
+      // --- Laterite ground: draw AI photo detail over the existing canvas, keep speckle pass
+      aiLoader.load('assets/tex/laterite.jpg', (imgTex) => {
+        try {
+          const c = groundTex.image; if (!c || !c.getContext) return;
+          const ctx = c.getContext('2d');
+          ctx.globalAlpha = 0.78;
+          ctx.drawImage(imgTex.image, 0, 0, c.width, c.height);
+          ctx.globalAlpha = 1;
+          for (let i = 0; i < 700; i++) {   // re-seed near-field speckle so close-ups don't go flat
+            const v = 70 + Math.floor(Math.random() * 120);
+            ctx.fillStyle = `rgba(${v},${v - 12},${v - 22},0.28)`;
+            ctx.fillRect(Math.random() * c.width, Math.random() * c.height, 2, 2);
+          }
+          groundTex.needsUpdate = true;
+          imgTex.dispose();
+        } catch (e) { console.warn('laterite blend failed', e); }
+      }, undefined, () => console.warn('laterite.jpg অনুপস্থিত — procedural মাটি থাকছে'));
+      // --- Clouds: additive sprites (pure-black background adds nothing to the sky)
+      aiLoader.load('assets/tex/cloud1.png', (cTex) => {
+        try {
+          cTex.encoding = THREE.sRGBEncoding;
+          const spots = [ [0.6, 0.34, 210], [2.4, 0.42, 175], [3.6, 0.30, 235], [4.9, 0.46, 165], [5.8, 0.36, 215] ];
+          for (const [az, el, sc] of spots) {
+            const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: cTex, color: 0xfff1da, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+            sp.scale.set(sc, sc * 0.8, 1);
+            sp.position.set(Math.cos(az) * 420 * Math.cos(el), Math.sin(el) * 420, Math.sin(az) * 420 * Math.cos(el));
+            skyFollow.add(sp);
+          }
+        } catch (e) { console.warn('cloud sprites failed', e); }
+      }, undefined, () => console.warn('cloud1.png অনুপস্থিত — আকাশ যেমন আছে তেমন'));
+      aiLoader.load('assets/tex/cloud2.png', (cTex) => {
+        try {
+          cTex.encoding = THREE.sRGBEncoding;
+          const spots = [ [1.3, 0.52, 250], [4.3, 0.5, 265] ];
+          for (const [az, el, sc] of spots) {
+            const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: cTex, color: 0xffffff, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+            sp.scale.set(sc, sc * 0.65, 1);
+            sp.position.set(Math.cos(az) * 425 * Math.cos(el), Math.sin(el) * 425, Math.sin(az) * 425 * Math.cos(el));
+            skyFollow.add(sp);
+          }
+        } catch (e) { console.warn('wisp sprites failed', e); }
+      }, undefined, () => console.warn('cloud2.png অনুপস্থিত'));
+    })();
     const disposeOneMesh = (o) => {
       if (o.geometry) o.geometry.dispose();
       if (o.material) {
@@ -4687,6 +4739,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
     let perfAcc = 0, perfFrames = 0, cooldown = 0, goodTime = 0, loopStartT = null;
     function applyQuality(name) {
       qTier = name; const t = TIERS[name];
+      try { if (scene && scene.fog) scene.fog.density = name === 'LOW' ? 0.0034 : name === 'MID' ? 0.0028 : 0.0024; } catch (e) {}
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, t.pr));
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.shadowMap.enabled = t.shadows;
