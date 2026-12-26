@@ -152,6 +152,14 @@
     <p class="text-xs text-stone-400 mt-1">বান্দরবান এক্সপ্রেস • লাল মাটির পাহাড়ি পথ</p>
   </div>
 
+  <!-- GL context-loss self-heal overlay -->
+  <div id="gl-lost-overlay" class="hidden fixed inset-0 z-[60] flex flex-col items-center justify-center bg-[#0f1715]/95 text-center px-6">
+    <div class="w-12 h-12 rounded-full border-4 border-amber-400/25 border-t-amber-400 animate-spin mb-4"></div>
+    <h2 class="text-lg font-bold text-amber-300">গ্রাফিক্স রিলোড হচ্ছে…</h2>
+    <p class="text-xs text-stone-400 mt-1">ব্রাউজার গ্রাফিক্স ইঞ্জিন হারিয়েছিল — নিজেই আবার চালু করছি</p>
+    <button id="gl-lost-reload" type="button" class="mt-4 px-5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-stone-950 font-bold text-sm cursor-pointer">এখনই আবার চালু করো</button>
+  </div>
+
   <!-- Main Menu Overlay (Wooden Signpost Paharer Racer Style) -->
   <div id="menu-overlay" class="hidden fixed inset-0 z-30 pointer-events-none select-none overflow-hidden"
        style="background: linear-gradient(90deg, rgba(12,14,12,0.52) 0%, rgba(12,14,12,0.08) 42%, rgba(12,14,12,0.32) 100%);">
@@ -422,7 +430,7 @@
           <button data-w="storm" class="py-1.5 rounded-lg bg-white/10 border-2 border-transparent text-[11px] font-bold cursor-pointer">ঝড়</button>
         </div>
       </div>
-      <div class="text-[8px] text-stone-600 text-center pt-0.5 select-none">বিল্ড bbx-v27</div>
+      <div class="text-[8px] text-stone-600 text-center pt-0.5 select-none">বিল্ড bbx-v28</div>
       </div><!-- /menu-settings-group -->
       <div class="flex gap-2 mt-2">
         <button id="btn-free" type="button" class="w-[101px] sm:w-[120px] py-1.5 rounded-lg bg-black/45 border border-white/20 text-[11px] font-bold text-stone-200 cursor-pointer hover:bg-black/60 hover:text-white">🌲 ফ্রি রাইড</button>
@@ -1433,6 +1441,22 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       try { renderer.render(scene, camera); canvas.toBlob(function (b) { try { cb(b); } catch (e) {} }, 'image/png'); }
       catch (e) { try { cb(null); } catch (e2) {} }
     };
+    // ==================== WebGL context-loss self-heal (কালো ফাঁকা স্ক্রিন রোধ) ====================
+    let frameErrCount = 0;
+    const glLostOverlay = document.getElementById('gl-lost-overlay');
+    const glReload = () => {
+      try { sessionStorage.setItem('bbx_gl_reload', String(Date.now())); } catch (e) {}
+      try { location.reload(); } catch (e) { try { location.href = location.href.split('#')[0]; } catch (e2) {} }
+    };
+    canvas.addEventListener('webglcontextlost', (ev) => {
+      try { ev.preventDefault(); } catch (e) {}
+      if (glLostOverlay) glLostOverlay.classList.remove('hidden');
+      let recent = 0; try { recent = Number(sessionStorage.getItem('bbx_gl_reload') || 0); } catch (e) {}
+      if (Date.now() - recent > 8000) setTimeout(glReload, 1800);   // ৮ সেকেন্ডের মধ্যে বারবার রিলোড না (boot-loop রোধ)
+    }, false);
+    canvas.addEventListener('webglcontextrestored', glReload, false);
+    const glLostBtn = document.getElementById('gl-lost-reload');
+    if (glLostBtn) glLostBtn.addEventListener('click', glReload);
     const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.25, 680);
 
     const hemiLight = new THREE.HemisphereLight(0xd9eef7, 0x3b2f20, 0.95);
@@ -3440,11 +3464,16 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       if (document.hidden && gameState === 'playing') togglePause();
     });
 
-    function startGame() {
+    async function startGame() {
       enterFullscreenLandscape();
       document.documentElement.classList.add('playing');
-      route = ROUTES[routeKey];
-      if (worldBuiltKey !== routeKey) buildWorld();
+      if (worldBuiltKey !== routeKey) {
+        try { toast('রুট প্রস্তুত হচ্ছে…'); } catch (e) {}
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));   // টোস্ট আগে পেইন্ট হোক
+        route = ROUTES[routeKey]; buildWorld();
+      } else {
+        route = ROUTES[routeKey];
+      }
       spawnCargo(); resetTruck(0);
       runStartT = performance.now();
       fuelLvl = 100; emptyT = 0; pumpsUsed.clear(); cpPassed.clear();
@@ -4730,6 +4759,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
     function loop(now) {
       rafId = requestAnimationFrame(loop);
       const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+      try {
       step(dt); stepAmbience(dt); updateCamera(dt);
       updateCull(dt);
       if (window.__bbxTick) window.__bbxTick(dt);
@@ -4748,6 +4778,12 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
         }
       }
       if (window._post && window._post.enabled) window._post.render(scene, camera); else renderer.render(scene, camera);
+      frameErrCount = 0;
+      } catch (err) {
+        frameErrCount++;
+        if (frameErrCount === 1 || frameErrCount % 120 === 0) console.warn('frame error #' + frameErrCount, err);
+        if (frameErrCount >= 240 && glLostOverlay) glLostOverlay.classList.remove('hidden');   // ~৪ সেকেন্ড ধারাবাহিক ভুল → রিলোড বাটন দেখাই
+      }
     }
     function resizePostTargets() {
       if (!window._postResize) return;
