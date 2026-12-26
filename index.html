@@ -528,7 +528,7 @@
 
   <!-- Convoy Overlay — ৪ জন একসাথে (PeerJS/WebRTC) -->
   <div id="convoy-overlay" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/70 backdrop-blur-sm">
-    <div class="rounded-2xl w-full max-w-sm overflow-hidden" style="background:linear-gradient(165deg,#1d2733 0%,#131b25 100%);border:2px solid rgba(125,211,252,.35);box-shadow:0 24px 60px rgba(0,0,0,.65)">
+    <div class="rounded-2xl w-full max-w-sm overflow-hidden" style="background:linear-gradient(165deg,#1d2733 0%,#131b25 100%);border:2px solid rgba(125,211,252,.35);box-shadow:0 24px 60px rgba(0,0,0,.65);max-height:92vh;overflow-y:auto">
       <div class="flex items-center justify-between px-3.5 pt-2.5 pb-1.5 border-b border-sky-400/15">
         <div>
           <div class="text-[8px] font-bold tracking-[0.22em] text-sky-300/80">PEERJS · WebRTC · রুম কোড</div>
@@ -541,6 +541,18 @@
           <label for="convoy-name" class="block text-[9px] font-bold text-slate-400 mb-1">ড্রাইভারের নাম</label>
           <input id="convoy-name" type="text" maxlength="14" placeholder="যেমন: ওস্তাদ করিম" autocomplete="off"
             class="w-full px-2.5 py-2 rounded-lg bg-black/55 border border-sky-400/30 text-sky-100 text-xs focus:outline-none focus:border-sky-400" />
+        </div>
+        <div>
+          <label for="convoy-route" class="block text-[9px] font-bold text-slate-400 mb-1">🛣 যাত্রার রুট <span class="text-slate-500">(হোস্ট বাছাই করলে সবাই একই রুটে যাবে)</span></label>
+          <select id="convoy-route" class="w-full px-2.5 py-2 rounded-lg bg-black/55 border border-sky-400/30 text-sky-100 text-xs focus:outline-none focus:border-sky-400 cursor-pointer">
+            <option value="nilachal">নীলাচল রোড</option>
+            <option value="nilgiri">নীলগিরি রোড</option>
+            <option value="thanchi">থানচি রোড — ⚠ ভয়ংকর</option>
+            <option value="sangu">সাঙ্গু ভ্যালি রোড — ⚠ ভয়ংকর</option>
+            <option value="srimangal">শ্রীমঙ্গল — চা-বাগিচা</option>
+            <option value="haor">হাওর পাড়</option>
+            <option value="coxs">কক্সবাজার — সমুদ্র সড়ক</option>
+          </select>
         </div>
         <button id="convoy-host" type="button" class="w-full py-2.5 rounded-xl font-black text-sm text-slate-950 cursor-pointer transition-transform hover:scale-[1.02]" style="background:linear-gradient(180deg,#7dd3fc,#38bdf8);box-shadow:0 3px 0 #0369a1">🚩 যাত্রা শুরু করো (হোস্ট)</button>
         <div class="flex items-center gap-2 text-[9px] text-slate-500"><span class="flex-1 h-px bg-white/10"></span>অথবা কোড দিয়ে যোগ দাও<span class="flex-1 h-px bg-white/10"></span></div>
