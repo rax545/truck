@@ -214,7 +214,7 @@
       return;
     }
     if (msg.t === 'start') { startConvoyRun(msg.routeKey); return; }
-    if (msg.t === 'remote-state') { applyRemoteState(msg.from, msg); return; }
+    if (msg.t === 'remote-state' || (msg.t === 'state' && msg.from)) { applyRemoteState(msg.from, msg); return; }
     if (msg.t === 'remote-end') { noteFinish(msg.from, !!msg.win, msg.at || 0); return; }
     if (msg.t === 'results') { showResults(msg.order || []); return; }
   }
@@ -354,8 +354,15 @@
       var t = window.BBX.truck;
       var z = t.pos.z;
       var lane = z > 0.5 ? (t.pos.x - window.BBX.roadCenterX(z)) : 0;
-      var payload = { t: 'state', z: z, lane: lane, kmh: Math.round((t.speed || 0) * 3.6), steer: t.steer || 0 };
-      broadcastToAll(payload);
+      var payload = { z: z, lane: lane, kmh: Math.round((t.speed || 0) * 3.6), steer: t.steer || 0 };
+      if (cs.isHost) {
+        // হোস্ট সরাসরি 'remote-state' হিসেবে সবাইকে পাঠায় (গেস্টরা এভাবেই দেখে)
+        var out = { t: 'remote-state', from: cs.myId, z: payload.z, lane: payload.lane, kmh: payload.kmh, steer: payload.steer };
+        Object.keys(cs.guestConns).forEach(function (id) { try { cs.guestConns[id].send(out); } catch (e) {} });
+      } else {
+        payload.t = 'state';
+        broadcastToAll(payload);
+      }
     }
     if (cs.hudAcc >= 0.5) { cs.hudAcc = 0; updateHudBadge(); }
   }
