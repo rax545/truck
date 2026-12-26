@@ -952,7 +952,7 @@
 const TIERS = {
   HIGH: { pr: 1.5,  aa: true,  shadows: true,  mist: true,  treeStep: 9.5, shadowMap: 1024 },
   MID:  { pr: 1.0,  aa: false, shadows: false, mist: true,  treeStep: 13,  shadowMap: 512 },
-  LOW:  { pr: 0.75, aa: false, shadows: false, mist: false, treeStep: 19,  shadowMap: 512 }
+  LOW:  { pr: 0.75, aa: false, shadows: false, mist: false, treeStep: 24,  shadowMap: 512 }
 };
 // --- ফোন-টিউন: প্রতি ফ্রেম GPU-তে যেসব জিনিস সবচেয়ে বেশি খরচ হয় সেগুলো বন্ধ ---
 if (IS_MOBILE) {
@@ -2804,6 +2804,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
           const w = new THREE.Mesh(new THREE.PlaneGeometry(34, 10), new THREE.MeshBasicMaterial({ map: mistTex, color: 0xd0dad2, transparent: true, opacity: 0.24, depthWrite: false, side: THREE.DoubleSide }));
           const baseX = cx + (rand() - 0.5) * 12, baseY = roadHeight(z) + 2.6 + rand() * 2.0;
           w.position.set(baseX, baseY, z); worldGroup.add(w); w.visible = TIERS[qTier].mist;
+          w.userData.mist = true;   // দূরত্ব-culling এও mist পতাকা সম্মান করবে
           fogWisps.push({ mesh: w, baseX, baseY, baseOp: 0.16 + rand() * 0.18, spd: 0.3 + rand() * 0.3, phase: rand() * 6.28, amp: 5 + rand() * 5 });
         }
       }
@@ -3433,6 +3434,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       enterFullscreenLandscape();
       document.documentElement.classList.add('playing');
       route = ROUTES[routeKey]; buildWorld(); spawnCargo(); resetTruck(0);
+      try { renderer.compile(scene, camera); } catch (e) {}
       runStartT = performance.now();
       fuelLvl = 100; emptyT = 0; pumpsUsed.clear(); cpPassed.clear();
       engineHeat = 0; drowsiness = 0; limpMode = false; heatWarned = false; tireWarned = false; drowseWarned = false;
@@ -4697,10 +4699,27 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       resizePostTargets();
       document.querySelectorAll('[data-q]').forEach((b) => b.classList.toggle('border-amber-400', b.dataset.q === name));
     }
+    // দূরত্ব-ভিত্তিক দৃশ্য ছাঁটাই: দূরের সব মেশ লুকায় (ড্র-কল নাটকীয়ভাবে কমে)
+    let cullAcc = 0;
+    const cullTick = (dt) => updateCull(dt);
+    function updateCull(dt) {
+      cullAcc += dt; if (cullAcc < 0.4) return; cullAcc = 0;
+      if (!worldGroup) return;
+      const cz = truck ? truck.pos.z : 0;
+      const DIST = qTier === 'HIGH' ? 300 : qTier === 'MID' ? 200 : 150;
+      const kids = worldGroup.children;
+      for (let i = 0; i < kids.length; i++) {
+        const o = kids[i];
+        if (o.isInstancedMesh) continue;                            // এক ড্র-কলে পুরো ম্যাপ
+        const d = Math.abs(o.position.z - cz);
+        o.visible = (d < DIST) && (o.userData.mist ? !!TIERS[qTier].mist : true);
+      }
+    }
     function loop(now) {
       rafId = requestAnimationFrame(loop);
       const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
       step(dt); stepAmbience(dt); updateCamera(dt);
+      updateCull(dt);
       if (window.__bbxTick) window.__bbxTick(dt);
       windU.value = performance.now() * 0.001;
       if (loopStartT === null) loopStartT = now;
