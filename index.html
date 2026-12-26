@@ -128,6 +128,8 @@
     }
     .start-stripe-btn:hover { transform: scale(1.04); filter: brightness(1.08); }
     .start-stripe-btn:active { transform: scale(0.98); }
+    @keyframes starPop { 0% { transform: scale(0) rotate(-30deg); opacity: 0; } 60% { transform: scale(1.6) rotate(8deg); opacity: 1; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
+    .star-pop { display: inline-block; animation: starPop .45s cubic-bezier(.2,1.6,.4,1) backwards; }
     .menu-drawer {
       background: rgba(18, 20, 18, 0.88);
       backdrop-filter: blur(12px);
@@ -166,8 +168,26 @@
       </div>
     </div>
 
+    <!-- First-visit Welcome Card (একবারই দেখায়) -->
+    <div id="welcome-card" class="hidden fixed top-14 sm:top-[4.5rem] left-1/2 -translate-x-1/2 z-40 w-[280px] sm:w-[320px] rounded-2xl border border-amber-400/40 bg-black/85 backdrop-blur-md p-3 pointer-events-auto shadow-2xl">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <div class="text-[11px] font-black text-amber-300 tracking-widest">প্রথমবার? স্বাগতম! 👋</div>
+          <ul class="text-[10px] text-stone-200 mt-1 space-y-0.5 leading-snug">
+            <li>▸ <b class="text-amber-200">শুরু করো</b> চেপে চাবি ঘোরান — WASD / তীরচিহ্ন / টাচ দিয়ে চালান</li>
+            <li>▸ বাম দিকের সাইডপোস্ট: রাস্তা · গ্যারেজ · ডেলিভারি · অর্জন</li>
+            <li>▸ উপরের-ডানে 🗂 চাপুন — চ্যাম্পিয়নশিপ, অর্ডার বোর্ড, কনভয় — সব এক জায়গায়</li>
+          </ul>
+        </div>
+        <button id="welcome-close" type="button" class="w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 text-xs font-bold cursor-pointer shrink-0">✕</button>
+      </div>
+    </div>
+
     <!-- Top-Right Icon Bar (Trophy/Coins, Globe/Radio, Settings/Garage) -->
     <div class="fixed top-4 right-4 sm:top-6 sm:right-6 flex items-center gap-2 pointer-events-auto">
+      <button id="menu-top-modes" type="button" class="menu-icon-btn" title="সব মোড এক জায়গায়">
+        <span class="text-lg">🗂</span>
+      </button>
       <button id="menu-top-coins" type="button" class="menu-icon-btn" title="মোট কয়েন ও স্কোর">
         <span class="text-lg">🏆</span>
       </button>
@@ -308,6 +328,13 @@
         </div>
       </div>
 
+      <!-- Tab: All Modes -->
+      <div id="tab-modes" class="hidden space-y-1.5">
+        <div class="text-[11px] text-emerald-200/90">সম্পূর্ণ গেমের ম্যানুয়াল — যেকোনো সারিতে চাপুন, সে অংশটি খুলবে</div>
+        <div id="modes-stars" class="text-[10px] font-bold text-amber-200 bg-black/40 rounded-lg px-2 py-1">⭐ মোট তারকা: ০ / ২১</div>
+        <div id="tab-modes-rows" class="space-y-1.5 text-left"></div>
+      </div>
+
       <!-- Tab: Achievements -->
       <div id="tab-ach" class="hidden space-y-2.5">
         <div class="text-[11px] text-emerald-200/90">ভালো খেলার জন্য পুরস্কার — খোলা চাবিগুলো সংগ্রহ করো</div>
@@ -365,7 +392,9 @@
       </div>
       <div id="menu-route-km" class="text-xs font-bold text-stone-200 tracking-wider mb-1 pr-1" style="text-shadow: 0 2px 6px rgba(0,0,0,0.85);">২.৪০ কিমি</div>
       <div id="menu-route-hazard" class="hidden text-[10px] font-black text-red-400 tracking-wider mb-1 pr-1" style="text-shadow: 0 2px 6px rgba(0,0,0,0.9);">⚠ বিপজ্জনক পাহাড়ি রাস্তা</div>
-      <div class="mt-3 bg-black/30 rounded-xl p-2.5 border border-white/10">
+      <button id="btn-toggle-settings" type="button" class="mt-3 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-black/45 border border-white/15 text-[10px] font-bold text-stone-300 cursor-pointer hover:text-white hover:border-white/30">⚙ গেম সেটিংস <span id="settings-chev" class="text-amber-300">▾</span></button>
+      <div id="menu-settings-group" class="hidden w-[210px] sm:w-[248px] flex flex-col gap-1.5 mt-1.5">
+      <div class="bg-black/30 rounded-xl p-2.5 border border-white/10">
         <div class="text-[11px] font-bold text-amber-200 mb-1.5">🎚 গ্রাফিক্স মান</div>
         <div class="grid grid-cols-3 gap-1.5">
           <button data-q="HIGH" class="py-1.5 rounded-lg bg-white/10 border-2 border-transparent text-xs font-bold cursor-pointer">হাই</button>
@@ -374,7 +403,7 @@
         </div>
       </div>
 
-      <div class="mt-3 bg-black/30 rounded-xl p-2.5 border border-pink-400/25">
+      <div class="bg-black/30 rounded-xl p-2.5 border border-pink-400/25">
         <div class="flex items-center justify-between gap-2">
           <div>
             <div class="text-[11px] font-bold text-pink-300">🪅 পহেলা বৈশাখ উৎসব</div>
@@ -383,7 +412,7 @@
           <button id="btn-pohela" type="button" aria-pressed="true" class="px-3 py-1.5 rounded-lg bg-pink-500/80 border-2 border-pink-300 text-[11px] font-bold cursor-pointer">উৎসব চালু</button>
         </div>
       </div>
-      <div class="mt-3 bg-black/30 rounded-xl p-2.5 border border-white/10">
+      <div class="bg-black/30 rounded-xl p-2.5 border border-white/10">
         <div class="text-[11px] font-bold text-amber-200 mb-1.5">🌦️ আবহাওয়া</div>
         <div class="grid grid-cols-4 gap-1.5">
           <button data-w="auto" class="py-1.5 rounded-lg bg-white/10 border-2 border-transparent text-[11px] font-bold cursor-pointer">অটো</button>
@@ -392,8 +421,11 @@
           <button data-w="storm" class="py-1.5 rounded-lg bg-white/10 border-2 border-transparent text-[11px] font-bold cursor-pointer">ঝড়</button>
         </div>
       </div>
-      <button id="btn-free" type="button" class="start-stripe-btn w-[210px] sm:w-[248px] mt-3">ফ্রি রাইড</button>
-      <button id="btn-timerace" type="button" class="start-stripe-btn w-[210px] sm:w-[248px] mt-3">টাইম রেস</button>
+      </div><!-- /menu-settings-group -->
+      <div class="flex gap-2 mt-2">
+        <button id="btn-free" type="button" class="w-[101px] sm:w-[120px] py-1.5 rounded-lg bg-black/45 border border-white/20 text-[11px] font-bold text-stone-200 cursor-pointer hover:bg-black/60 hover:text-white">🌲 ফ্রি রাইড</button>
+        <button id="btn-timerace" type="button" class="w-[101px] sm:w-[120px] py-1.5 rounded-lg bg-black/45 border border-amber-400/30 text-[11px] font-bold text-amber-200 cursor-pointer hover:bg-black/60">⏲ টাইম রেস</button>
+      </div>
 
       <div id="daily-mission" class="hidden w-[210px] sm:w-[248px] rounded-xl border border-lime-400/40 bg-black/60 px-2 py-1.5 text-[9.5px] font-bold text-lime-200 text-center leading-snug backdrop-blur-sm"></div>
       <button id="btn-convoy-main" type="button" class="start-stripe-btn convoy-open w-[210px] sm:w-[248px] text-[15px] sm:text-[17px]" style="background:repeating-linear-gradient(-55deg,#bae6fd 0px,#bae6fd 26px,#0c4a6e 26px,#0c4a6e 40px);color:#082f49">
@@ -404,6 +436,9 @@
       </button>
     </div>
   </div>
+
+  <!-- Speed vignette (arcade feel; inline-script drives opacity) -->
+  <div id="speed-vignette" class="fixed inset-0 z-10 pointer-events-none" style="opacity:0;background:radial-gradient(ellipse at center, transparent 52%, rgba(0,0,0,0.5) 100%);transition:opacity .18s linear;"></div>
 
   <!-- In-Game HUD -->
   <div id="hud" class="hidden fixed inset-0 z-20 pointer-events-none p-2.5 sm:p-4 flex flex-col justify-between">
@@ -879,6 +914,7 @@
       <h2 id="end-title" class="text-2xl font-bold text-amber-200">লক্ষ্যে পৌঁছেছো!</h2>
       <p id="end-sub" class="text-xs text-stone-300 mt-1">বান্দরবান এক্সপ্রেস জিতেছে!</p>
       <div id="end-rank" class="text-[10px] font-bold text-amber-300/90 mt-0.5"></div>
+      <div id="end-stars" class="mt-1.5 h-8 flex items-center justify-center gap-1 text-2xl"></div>
       <div class="grid grid-cols-2 gap-2 mt-4 bg-black/35 rounded-xl p-3 text-center">
         <div>
           <div class="text-[10px] text-stone-400">পৌঁছানো কলা</div>
@@ -3548,7 +3584,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
     };
     const openMenuTab = (tab) => {
       const dr = document.getElementById('menu-drawer');
-      const tMap = { route: 'রাস্তা বাছাই করো', garage: 'গ্যারেজ ও কাস্টমাইজ', ach: 'অর্জন ও স্তর', delivery: 'ডেলিভারি ও স্কোর' };
+      const tMap = { route: 'রাস্তা বাছাই করো', garage: 'গ্যারেজ ও কাস্টমাইজ', ach: 'অর্জন ও স্তর', delivery: 'ডেলিভারি ও স্কোর', modes: 'সব মোড এক জায়গায়' };
       ['sign-race', 'sign-route', 'sign-garage', 'sign-ach', 'sign-delivery'].forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.classList.toggle('active', id === 'sign-' + (tab || 'race'));
@@ -3557,7 +3593,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       if (dr) dr.classList.remove('hidden');
       const dt = document.getElementById('drawer-title');
       if (dt) dt.textContent = tMap[tab] || '';
-      ['route', 'garage', 'ach', 'delivery'].forEach((k) => {
+      ['route', 'garage', 'ach', 'delivery', 'modes'].forEach((k) => {
         const tel = document.getElementById('tab-' + k);
         if (tel) tel.classList.toggle('hidden', k !== tab);
       });
@@ -3566,6 +3602,20 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
     document.getElementById('sign-route').addEventListener('click', () => openMenuTab('route'));
     document.getElementById('sign-garage').addEventListener('click', () => openMenuTab('garage'));
     document.getElementById('sign-ach').addEventListener('click', () => openMenuTab('ach'));
+    {
+      try {
+        if (!localStorage.getItem('bbx_welcome_v1')) { const wc = document.getElementById('welcome-card'); if (wc) wc.classList.remove('hidden'); }
+        const wb = document.getElementById('welcome-close');
+        if (wb) wb.addEventListener('click', () => { try { localStorage.setItem('bbx_welcome_v1', '1'); } catch (e) {} const wc = document.getElementById('welcome-card'); if (wc) wc.classList.add('hidden'); });
+      } catch (e) {}
+      const tb = document.getElementById('btn-toggle-settings');
+      if (tb) tb.addEventListener('click', () => {
+        const g = document.getElementById('menu-settings-group');
+        const chev = document.getElementById('settings-chev');
+        if (g) g.classList.toggle('hidden');
+        if (chev) chev.textContent = (g && g.classList.contains('hidden')) ? '▾' : '▴';
+      });
+    }
     document.getElementById('sign-delivery').addEventListener('click', () => { openMenuTab('delivery'); renderLeaderboard(); });
     {
       const pb = document.getElementById('btn-pohela');
@@ -3581,6 +3631,42 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
     document.getElementById('menu-top-coins').addEventListener('click', () => openMenuTab('delivery'));
     document.getElementById('menu-top-route').addEventListener('click', () => openMenuTab('route'));
     document.getElementById('menu-top-garage').addEventListener('click', () => openMenuTab('garage'));
+    document.getElementById('menu-top-modes').addEventListener('click', () => { openMenuTab('modes'); if (window.__bbxRefreshAch) { try { window.__bbxRefreshAch(); } catch (e) {} } });
+    (function wireModesRows() {
+      const ROWS = [
+        { jump: 'delivery', icon: '🏁', name: 'চ্যাম্পিয়নশিপ সিরিজ', desc: '৬ রেসের সিরিজ — নামধারী প্রতিদ্বন্দ্বীকে হারাও, চ্যাম্পিয়ন হও (+🪙৪০০)' },
+        { jump: 'delivery', icon: '📋', name: 'অর্ডার বোর্ড', desc: 'গ্রাহকের অর্ডার নাও — XP ও কোম্পানি লেভেল বাড়ান, ★ রিভিউ পান' },
+        { jump: 'delivery', icon: '🏎️', name: 'ড্রাইফট ক্যারিয়ার', desc: '১০ ডেলিভারির লাড্ডার — প্রতিটি ধাপে নতুন মাল ও বড় পে-আউট' },
+        { jump: 'delivery', icon: '🔟', name: 'রুট সেরা-৫ লিডারবোর্ড', desc: 'প্রতি রুটের সেরা ৫ স্কোর — নিজের রেকর্ড ভাঙো' },
+        { jump: 'garage', icon: '🚛', name: 'ট্রাক মড শপ', desc: '১২টি কস্মেটিক মড — হুড স্কুপ, উইঞ্চ, অ্যান্টেনা পতাকা...' },
+        { jump: 'garage', icon: '🪅', name: 'গ্যারেজ কাস্টমাইজ', desc: 'ওস্তাদের নাম, পেছনের ব্যানার, রঙ, কয়েন ও আপগ্রেড' },
+        { jump: 'ach', icon: '🏆', name: 'অর্জন', desc: '১৬টি পুরস্কার — প্রথম চাবি থেকে 🐐 গোপন GOAT!' },
+        { jump: 'convoy', icon: '🚛', name: 'কনভয় — ৪ জন একসাথে', desc: 'রুম কোড/লিংক দিয়ে চার বন্ধু এক রুটে একসাথে রওনা' },
+        { jump: 'map', icon: '🗺️', name: 'rasata.map — OSM সড়ক ম্যাপ', desc: 'পুরো বাংলাদেশের সড়ক মানচিত্র + A→B রুট (OSRM)' },
+        { jump: 'none', icon: '👻', name: 'ভূত রিপ্লে (ঘোস্ট)', desc: 'গেমের ভেতর উপরের-ডানে 👻 — তোমার সেরা রানের ভূতের সাথে রেস' },
+        { jump: 'none', icon: '👮', name: 'পুলিশ চেজ ও স্পিড ক্যামেরা', desc: 'রাতে স্পিড ক্যামেরায় ধরা পড়লে পুলিশ তাড়া করে!' },
+        { jump: 'none', icon: '🌊', name: 'বন্যা ও ভূমিধ্বস', desc: 'ভারী বৃষ্টিতে হাওর/সাঙ্গু-থানচি রুটে পানির ঢেউ ও পাহাড়চুয়াল পাথর' }
+      ];
+      const box = document.getElementById('tab-modes-rows');
+      if (box) {
+        box.innerHTML = ROWS.map((r) => (
+          '<button type="button" data-jump="' + r.jump + '" class="w-full flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 px-2 py-1.5 cursor-pointer text-left">' +
+            '<span class="text-lg w-6 text-center shrink-0">' + r.icon + '</span>' +
+            '<span class="min-w-0"><span class="block text-[10.5px] font-bold text-amber-100 leading-tight">' + r.name + '</span>' +
+            '<span class="block text-[8.5px] text-stone-400 leading-snug">' + r.desc + '</span></span>' +
+            (r.jump !== 'none' ? '<span class="ml-auto text-stone-500 shrink-0">›</span>' : '') +
+          '</button>'
+        )).join('');
+        box.querySelectorAll('[data-jump]').forEach((b) => b.addEventListener('click', () => {
+          const j = b.dataset.jump;
+          if (j === 'none') return;
+          if (j === 'convoy') { const cb = document.querySelector('.convoy-open'); if (cb) cb.click(); return; }
+          if (j === 'map') { window.location.href = 'map.html'; return; }
+          openMenuTab(j);
+          if (window.__bbxRefreshAch) { try { window.__bbxRefreshAch(); } catch (e) {} }
+        }));
+      }
+    })();
     const cycleRoute = (dir) => {
       const btns = Array.from(document.querySelectorAll('.route-btn'));
       let curIdx = ROUTE_ORDER.indexOf(routeKey);
@@ -4035,6 +4121,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       const kmh = Math.abs(truck.speed) * 3.6;
       const pct = clamp((truck.pos.z / FINISH_Z) * 100, 0, 100);
       document.getElementById('hud-speed').textContent = toBn(kmh);
+      { const sv = document.getElementById('speed-vignette'); if (sv) sv.style.opacity = String(Math.max(0, Math.min(0.6, (kmh - 70) / 140))); }
       document.getElementById('hud-gear').textContent = truck.speed < -0.5 ? 'R' : toBn(curGear);
       const deg = Math.round(Math.asin(clamp(slopeSin, -0.99, 0.99)) * 57.2958);
       const wsEl = document.getElementById('road-warn-sign');

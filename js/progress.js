@@ -26,7 +26,8 @@
     { id: 'roads3',  icon: '🗺️', name: 'তিন রুটের নায়ক',    desc: '৩টি আলাদা রুটে জয়',               test: function (s) { return s.routesWonCount >= 3; } },
     { id: 'roads7',  icon: '👑', name: 'সাত রুটের রাজা',     desc: 'সব ৭টি রুটে জয়',                  test: function (s) { return s.routesWonCount >= 7; } },
     { id: 'dist50',  icon: '🛣️', name: '৫০ কিমি যাত্রী',     desc: 'মোট ৫০ কিলোমিটার ড্রাইভ',          test: function (s) { return s.totalDist >= 50000; } },
-    { id: 'coins1500', icon: '🪙', name: 'কয়েন কোষাগার',     desc: 'জীবনে মোট ১৫০০ কয়েন উপার্জন',     test: function (s) { return s.totalCoins >= 1500; } }
+    { id: 'coins1500', icon: '🪙', name: 'কয়েন কোষাগার',     desc: 'জীবনে মোট ১৫০০ কয়েন উপার্জন',     test: function (s) { return s.totalCoins >= 1500; } },
+    { id: 'goat21',   icon: '🐐', name: 'সড়কের দানব',       desc: 'গোপন — সব ৭ রুটেই পূর্ণ ⭐⭐⭐!',   test: function () { try { var st = JSON.parse(localStorage.getItem('bbx_stars_v1') || '{}'); return ['nilachal','nilgiri','thanchi','sangu','srimangal','haor','coxs'].every(function (r) { return (st[r] | 0) >= 3; }); } catch (e) { return false; } } }
   ];
 
   var RANKS = [
@@ -85,6 +86,24 @@
     return newly;
   }
 
+  function routeStars() {
+    try { var st = JSON.parse(localStorage.getItem('bbx_stars_v1') || '{}'); return st || {}; } catch (e) { return {}; }
+  }
+  function totalStars() {
+    var st = routeStars(), sum = 0;
+    for (var k in st) sum += (st[k] | 0);
+    return sum;
+  }
+  function renderEndStars(stars) {
+    var box = el('end-stars'); if (!box) return;
+    var html = '';
+    for (var i = 0; i < 3; i++) {
+      var filled = i < stars;
+      html += '<span class="star-pop" style="animation-delay:' + (0.18 + i * 0.22).toFixed(2) + 's">' + (filled ? '⭐' : '<span style="opacity:.35;filter:grayscale(1)">⭐</span>') + '</span>';
+    }
+    box.innerHTML = html;
+  }
+
   function rankFor(wins) {
     var r = RANKS[0];
     for (var i = 0; i < RANKS.length; i++) if ((wins || 0) >= RANKS[i].wins) r = RANKS[i];
@@ -105,6 +124,14 @@
     s.totalDist += Math.max(0, o.dist || 0);
     s.totalCoins += Math.max(0, o.coins || 0);
     if (o.win) {
+      // route stars: ৩⭐ = সব মাল ঠিকঠাক, ২⭐ = ≥৫০%, নাহলে ১⭐
+      var tot = Math.max(1, o.total || 1), stars = (o.left >= tot) ? 3 : ((o.left / tot) >= 0.5 ? 2 : 1);
+      try {
+        var stRaw = JSON.parse(localStorage.getItem('bbx_stars_v1') || '{}');
+        stRaw[o.routeKey] = Math.max(stRaw[o.routeKey] | 0, stars);
+        localStorage.setItem('bbx_stars_v1', JSON.stringify(stRaw));
+      } catch (e) {}
+      renderEndStars(stars);
       s.wins++;
       s.streak = (s.streak || 0) + 1;
       if (s.streak > (s.bestStreak || 0)) s.bestStreak = s.streak;
@@ -114,6 +141,7 @@
       if (s.streak >= 2) setTimeout(function () { toastSafe('🔥 টানা ' + bnNum(s.streak) + 'টি জয় — আগুন!'); }, 900);
     } else {
       s.streak = 0;
+      renderEndStars(0);
     }
     saveStats(s);
     checkAchievements(s);
@@ -187,6 +215,8 @@
         '<div class="text-[8px] leading-snug text-stone-500">' + a.desc + '</div></div>');
     }
     grid.innerHTML = rows.join('');
+    var ms = el('modes-stars');
+    if (ms) ms.textContent = '⭐ মোট তারকা: ' + bnNum(totalStars()) + ' / ২১';
   }
 
   // ---- share result ----
@@ -224,6 +254,8 @@
   }
 
   // ---- wiring ----
+  window.__bbxRefreshAch = renderAchTab;
+
   function wire() {
     renderDailyBanner();
     renderAchTab();
