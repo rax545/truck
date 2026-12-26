@@ -538,6 +538,21 @@
           <linearGradient id="sea-grad" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stop-color="#9cc8e2"/><stop offset="1" stop-color="#4e88ad"/>
           </linearGradient>
+          <linearGradient id="ridge-far" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#cdc091"/><stop offset="1" stop-color="#a99a6b"/>
+          </linearGradient>
+          <linearGradient id="face-lit" x1="0" y1="0" x2="1" y2="0.15">
+            <stop offset="0" stop-color="#b3a26d"/><stop offset="0.55" stop-color="#8f7e52"/><stop offset="1" stop-color="#77683f"/>
+          </linearGradient>
+          <linearGradient id="face-dark" x1="0" y1="0" x2="1" y2="0.15">
+            <stop offset="0" stop-color="#77683f"/><stop offset="0.45" stop-color="#5f5130"/><stop offset="1" stop-color="#453a22"/>
+          </linearGradient>
+          <linearGradient id="snow-grad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e8e2cd"/>
+          </linearGradient>
+          <linearGradient id="foothill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#c0b183"/><stop offset="1" stop-color="#a08d5e"/>
+          </linearGradient>
         </defs>
         <rect x="0" y="0" width="320" height="312" fill="url(#parchment-hi)"/>
         <rect x="4" y="4" width="312" height="304" fill="none" stroke="#7c5a34" stroke-width="3.4"/>
@@ -552,21 +567,45 @@
         <path d="M26,12 C64,52 46,92 84,124 C116,152 128,176 152,204 C176,232 226,244 262,300" fill="none" stroke="#3d7ea6" stroke-width="9" opacity="0.8" stroke-linecap="round"/>
         <path d="M26,12 C64,52 46,92 84,124 C116,152 128,176 152,204 C176,232 226,244 262,300" fill="none" stroke="#a5d8ef" stroke-width="2.4" opacity="0.75" stroke-linecap="round" stroke-dasharray="6 9"/>
         <text x="112" y="146" font-size="8.5" fill="#1d4e63" font-family="'Hind Siliguri',sans-serif" transform="rotate(38 112 146)">সাঙ্গু নদী</text>
-        <!-- hill clusters (পর্বতশ্রেণি) -->
-        <!-- পাহাড়ের পেছনের রেঞ্জ -->
-        <path d="M14,124 L44,66 L74,124 Z M58,130 L96,58 L134,130 Z M180,88 L206,30 L232,88 Z M232,92 L262,44 L292,92 Z" fill="#b6a378" stroke="#4f4023" stroke-width="1.15" opacity="0.85" stroke-linejoin="round"/>
-        <!-- সামনের শৃঙ্গ -->
-        <path d="M28,112 L48,72 L68,112 Z M82,118 L110,60 L138,118 Z M196,70 L216,34 L238,70 Z M238,74 L262,40 L288,74 Z" fill="#a08d5e" stroke="#4f4023" stroke-width="1.3" opacity="0.95" stroke-linejoin="round"/>
+        <!-- ========== পর্বত ও প্রকৃতি (পুনঃআঁকা) ========== -->
+        <!-- সুদূর রেঞ্জ (দিগন্তে ধুসর শিখর) -->
+        <path d="M0,112 L18,88 L36,104 L56,66 L76,100 L94,80 L114,102 L134,68 L154,100 L176,58 L198,96 L220,72 L242,100 L264,66 L286,96 L320,82 L320,116 L0,116 Z" fill="url(#ridge-far)" opacity="0.78" stroke="#8f7e52" stroke-width="0.7" stroke-linejoin="round"/>
+        <!-- মেঘ + পাখি -->
+        <g stroke="#fffdf2" stroke-width="1.7" fill="none" opacity="0.95" stroke-linecap="round">
+          <path d="M52,34 q9,-6.5 18,0 q9,-6.5 18,0"/>
+          <path d="M196,17 q8,-5.5 16,0 q8,-5.5 16,0"/>
+        </g>
+        <path d="M148,42 q3,-3.2 6,0 q3,-3.2 6,0 M170,51 q2.5,-2.6 5,0 q2.5,-2.6 5,0" stroke="#3d2b16" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+        <!-- নীলগিরি মাসফ (কেন্দ্র) — আলো/ছায়া ফেস -->
+        <path d="M36,126 L97,26 L122,126 Z" fill="url(#face-lit)" stroke="#453a22" stroke-width="1.2" stroke-linejoin="round"/>
+        <path d="M97,26 L150,126 L122,126 Z" fill="url(#face-dark)" stroke="#453a22" stroke-width="1.2" stroke-linejoin="round"/>
+        <path d="M148,126 L209,28 L228,126 Z" fill="url(#face-lit)" stroke="#453a22" stroke-width="1.2" stroke-linejoin="round"/>
+        <path d="M209,28 L264,126 L228,126 Z" fill="url(#face-dark)" stroke="#453a22" stroke-width="1.2" stroke-linejoin="round"/>
         <!-- তুষারশৃঙ্গ -->
-        <path d="M41,80 L48,72 L55,80 Z M104,71 L110,61 L117,71 Z M209,42.5 L216,34 L223,42.5 Z M255,48.5 L262,40 L269,48.5 Z" fill="#fdfaf0" stroke="#8a7a55" stroke-width="0.7" opacity="0.98"/>
-        <!-- শৈলশিরা হ্যাচ (হ্যান্ড-ড্রাও) -->
-        <path d="M44,86 L48,110 M106,79 L110,112 M213,50 L216,66 M258,56 L262,72" stroke="#5b4a28" stroke-width="0.75" opacity="0.65" stroke-linecap="round"/>
-        <!-- পাহাড়ের পাদদেশ: লাগোয়া চূড়া -->
-        <path d="M22,138 L34,116 L46,138 Z" fill="#8f7c52" stroke="#4f4023" stroke-width="1" opacity="0.9" stroke-linejoin="round"/>
-        <path d="M30,124 L34,116 L38,124 Z" fill="#fdfaf0" opacity="0.9"/>
+        <path d="M84,47.5 L97,26 L110,47.5 L103,42.5 L97,49.5 L91,42.5 Z" fill="url(#snow-grad)" stroke="#8a7a55" stroke-width="0.6" opacity="0.98"/>
+        <path d="M194.5,51 L209,28 L224,51 L216.5,45.5 L209,53 L201.5,45.5 Z" fill="url(#snow-grad)" stroke="#8a7a55" stroke-width="0.6" opacity="0.98"/>
+        <!-- শৈলশিরা হ্যাচ (ছায়া ফেসে) -->
+        <path d="M108,52 L130,122 M113,66 L136,122 M217,52 L246,122 M222,68 L252,124" stroke="#2e2614" stroke-width="0.8" opacity="0.55" stroke-linecap="round"/>
+        <path d="M47,52 L70,120 M54,40 L80,120" stroke="#5b4a28" stroke-width="0.7" opacity="0.5" stroke-linecap="round"/>
+        <!-- ▲ নীলগিরি শৃঙ্গ টীকা -->
+        <path d="M132,22 l4.4,-7.6 l4.4,7.6 Z" fill="#3d2b16"/>
+        <text x="152" y="17.5" font-size="7.6" fill="#3d2b16" font-family="'Hind Siliguri',sans-serif" font-weight="800">নীলগিরি ~৯৩০ মি</text>
+        <!-- থানচি শ্রেণি (পশ্চিম) — দুই ফেস -->
+        <path d="M6,134 L48,62 L64,132 Z" fill="url(#face-lit)" stroke="#453a22" stroke-width="1.15" stroke-linejoin="round" opacity="0.97"/>
+        <path d="M48,62 L94,132 L64,132 Z" fill="url(#face-dark)" stroke="#453a22" stroke-width="1.15" stroke-linejoin="round" opacity="0.97"/>
+        <path d="M39,73.5 L48,62 L57,73.5 L52,70.5 L48,75.5 L44,70.5 Z" fill="url(#snow-grad)" stroke="#8a7a55" stroke-width="0.55" opacity="0.95"/>
+        <!-- জলপ্রপাত (থানচি মুখ) -->
+        <path d="M46,80 L41,110" stroke="#eaf6fc" stroke-width="2.1" stroke-dasharray="2.2 3.6" opacity="0.92" stroke-linecap="round"/>
+        <ellipse cx="41" cy="112.5" rx="4.6" ry="1.5" fill="#a5d8ef" stroke="#3d7ea6" stroke-width="0.6"/>
+        <!-- মালভূমি: লাগোয়া চূড়া (বাম নিচ) -->
+        <path d="M20,142 L33,118 L46,142 Z" fill="url(#face-lit)" stroke="#453a22" stroke-width="1" opacity="0.92" stroke-linejoin="round"/>
+        <path d="M28,126 L33,118 L38,126 Z" fill="url(#snow-grad)" opacity="0.9"/>
         <!-- থানচি-সাইড শৈলশিরা -->
-        <path d="M16,176 L36,150 L56,176 Z" fill="#9c8a5c" stroke="#4f4023" stroke-width="1.05" opacity="0.85" stroke-linejoin="round"/>
-        <path d="M29,158 L36,150 L43,158 Z" fill="#fdfaf0" opacity="0.85"/>
+        <path d="M12,178 L33,149 L54,178 Z" fill="url(#face-lit)" stroke="#453a22" stroke-width="1.05" opacity="0.9" stroke-linejoin="round"/>
+        <path d="M33,149 L74,178 L54,178 Z" fill="url(#face-dark)" stroke="#453a22" stroke-width="1" opacity="0.9" stroke-linejoin="round"/>
+        <path d="M24.5,159.5 L33,149 L41.5,159.5 L37,156.5 L33,161.5 L29,156.5 Z" fill="url(#snow-grad)" opacity="0.85"/>
+        <!-- সামনের পাদভূমি (পাহাড়ের তলা) -->
+        <path d="M0,158 Q26,138 52,152 T118,150 T186,156 T252,158 T320,150 L320,168 L0,168 Z" fill="url(#foothill)" opacity="0.66" stroke="#6b5a34" stroke-width="0.7" stroke-linejoin="round"/>
         <!-- সেতু (নদীর উপরের আর্চ) -->
         <g stroke="#fdf6e0" stroke-width="3.4" fill="none" stroke-linecap="round">
           <path d="M132,196 Q140,185 148,196"/>
@@ -578,8 +617,41 @@
           <path d="M234,256 Q243,245 252,256"/>
           <path d="M236.5,256 V259 M249.5,256 V259"/>
         </g>
-        <!-- trees -->
-        <path d="M150,96 l4,-11 l4,11 Z M158,102 l3.4,-9 l3.4,9 Z M96,196 l4,-11 l4,11 Z M104,202 l3.4,-9 l3.4,9 Z" fill="#40603a" opacity="0.9"/>
+        <!-- জঙ্গল (পাইন গাছের গুচ্ছ) -->
+        <g fill="#3d5a35" opacity="0.92" stroke="#26401f" stroke-width="0.5" stroke-linejoin="round">
+          <path d="M148,99 L152.4,87.5 L156.8,99 Z"/><path d="M156,105 L160.2,94 L164.4,105 Z"/><path d="M142,106 L146,95.5 L150,106 Z"/>
+          <path d="M94,201 L98.4,189.5 L102.8,201 Z"/><path d="M102,206.5 L106.2,196 L110.4,206.5 Z"/><path d="M88,206.5 L92,196 L96,206.5 Z"/>
+          <path d="M203,127 L207.2,117 L211.4,127 Z"/><path d="M210,132 L214,122.5 L218,132 Z"/>
+          <path d="M120,142 L124,131.5 L128,142 Z"/><path d="M128,146.5 L131.7,137 L135.4,146.5 Z"/>
+          <path d="M240,138 L244.2,127.5 L248.4,138 Z"/>
+        </g>
+        <g stroke="#26401f" stroke-width="0.8" stroke-linecap="round">
+          <path d="M152.4,99 v3 M158.2,105 v3 M146,106 v2.6 M98.4,201 v3 M104.2,206.5 v3 M92,206.5 v2.6 M207.2,127 v3 M124,142 v3 M244.2,138 v3"/>
+        </g>
+        <!-- চা-বাগানের সারি (শ্রীমঙ্গল) -->
+        <g stroke="#40603a" stroke-width="1.5" fill="none" opacity="0.85" stroke-linecap="round">
+          <path d="M74,249 q13,-6.5 26,0 M80.5,255.5 q6.5,-3.4 13,0 M116,249 q13,-6.5 26,0 M122.5,255.5 q6.5,-3.4 13,0"/>
+        </g>
+        <!-- হাওর জলাশয় + খাগড়া + ছোট্ট নৌকা -->
+        <path d="M180,238 q11,-6.5 22,0.5 q9,6 -2.5,8.5 q-15.5,2.4 -19.5,-4 Z" fill="#6fa8cf" stroke="#3d7ea6" stroke-width="1.1" opacity="0.92"/>
+        <path d="M186.5,239.5 v-4.5 M193,238.5 v-5.5 M200,239 v-4.5" stroke="#40603a" stroke-width="1.1" stroke-linecap="round"/>
+        <path d="M186,243.5 q7,4.2 14,0 l-2.2,3 h-9.6 Z" fill="#6b4c26" stroke="#3d2b16" stroke-width="0.7" stroke-linejoin="round"/>
+        <!-- সমুদ্রতীর: বালি ফিতো + লাইটহাউস + তাল গাছ -->
+        <path d="M262.5,227.5 Q239,243.5 236.5,262.5 L247,262 Q250.5,244.5 268.5,230.5 Z" fill="#efe0ae" opacity="0.95" stroke="#7c5a34" stroke-width="0.6"/>
+        <g stroke="#3d2b16" stroke-width="0.9" stroke-linejoin="round">
+          <path d="M295,215.5 L297.2,198 L301.2,198 L303.4,215.5 Z" fill="#b91c1c"/>
+          <path d="M296.4,205.5 L302,205.5" stroke="#fdf3d0" stroke-width="1.5"/>
+          <circle cx="299.2" cy="195.5" r="1.8" fill="#fde68a"/>
+          <path d="M299.2,191.5 v-2.6" stroke-width="0.8"/>
+        </g>
+        <g stroke="#3d5a35" stroke-width="1.35" fill="none" stroke-linecap="round">
+          <path d="M266,256 q1.8,-8.5 -1,-13 M265,243 q-6,-2.5 -8.5,2.5 M265,243 q6,-2.5 8.5,2.5 M265,243 q-3.5,-5.5 -8.5,-4.5 M265,243 q3.5,-5.5 8.5,-4.5 M265,243 q0,-7.5 -5.5,-8.5 M265,243 q0,-7.5 5.5,-8.5"/>
+          <path d="M290,247 q1.6,-8 -0.8,-12 M289.2,235 q-5.5,-2.3 -8,2.3 M289.2,235 q5.5,-2.3 8,2.3 M289.2,235 q-3.2,-5 -7.8,-4.2 M289.2,235 q3.2,-5 7.8,-4.2"/>
+        </g>
+        <path d="M266,256 q1.8,-8.5 -1,-13" stroke="#5b4636" stroke-width="1.6" fill="none"/>
+        <path d="M290,247 q1.6,-8 -0.8,-12" stroke="#5b4636" stroke-width="1.5" fill="none"/>
+        <!-- মাতামুহুরী নদী (কক্সবাজার → সাগর) -->
+        <path d="M272,276 C281,270 291,261 301,249" stroke="#3d7ea6" stroke-width="3.1" fill="none" opacity="0.85" stroke-linecap="round"/>
         <!-- dashed route connecting all seven -->
         <path d="M84,74 L152,116 L58,152 L188,164 L104,218 L224,228 L278,276" fill="none" stroke="#b91c1c" stroke-width="2.3" stroke-dasharray="7 5" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
         <!-- compass rose -->
@@ -640,7 +712,7 @@
           <text x="278" y="293" font-size="6.4" text-anchor="middle" fill="#7a5a34">●●● সমুদ্রতীর</text>
         </g>
       </svg>
-      <style>#map-svg .map-node .core{transition:fill .15s, stroke .15s}#map-svg .map-node:hover .core{fill:#fde68a;stroke:#b45309}</style>
+      <style>#map-svg .map-node .core{transition:fill .15s, stroke .15s}#map-svg .map-node:hover .core{fill:#fde68a;stroke:#b45309}#map-svg text{paint-order:stroke fill;stroke:#f4e8c8;stroke-width:2.5px;stroke-linejoin:round}#map-svg .core+text,#map-svg circle+text{stroke-width:2.2px}</style>
       <div class="px-3.5 py-2 flex items-center justify-between" style="border-top:1.5px solid rgba(124,90,52,.5)">
         <span class="text-[8.5px] text-[#5b4636] font-semibold">মানচিত্রে ক্লিক — রুট সিলেক্ট হবে</span>
         <span class="text-[8.5px] text-[#8a6a3f] font-bold">নম্বর = কঠিনতা/ক্রম</span>
@@ -648,6 +720,7 @@
       <div class="px-3.5 pb-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[7.6px] text-[#5b4636]" style="border-top:1px dashed rgba(124,90,52,.45); padding-top:6px">
         <span><b>কঠিনতা:</b> ● সহজ · ●● মাঝারি · ●●● কঠিন · ●●●● সাইদুর</span>
         <span class="font-bold" style="color:#b91c1c">⚠ বিপজ্জনক পাহাড়ি রাস্তা: থানচি · সাঙ্গু ভ্যালি</span>
+        <span>▲ পর্বতশৃঙ্গ · 🌊 হাওর · 🌴 সমুদ্রসৈকত খেজুর</span>
         <span><b>⌒</b> সেতু (সাঙ্গু নদী পার) · <b>⚑</b> চেকপয়েন্ট প্রতি ৫০০ মি · <b>🏁</b> ফিনিশ</span>
       </div>
     </div>
