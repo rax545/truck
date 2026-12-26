@@ -399,7 +399,7 @@
         <div class="grid grid-cols-3 gap-1.5">
           <button data-q="HIGH" class="py-1.5 rounded-lg bg-white/10 border-2 border-transparent text-xs font-bold cursor-pointer">হাই</button>
           <button data-q="MID" class="py-1.5 rounded-lg bg-white/10 border-2 border-transparent text-xs font-bold cursor-pointer">মিডিয়াম</button>
-          <button data-q="LOW" class="py-1.5 rounded-lg bg-white/10 border-2 border-transparent text-xs font-bold cursor-pointer">লো</button>
+          <button data-q="LOW" class="py-1.5 rounded-lg bg-white/10 border-2 border-transparent text-xs font-bold cursor-pointer">লো 🔋</button>
         </div>
       </div>
 
@@ -954,6 +954,12 @@ const TIERS = {
   MID:  { pr: 1.0,  aa: false, shadows: false, mist: true,  treeStep: 13,  shadowMap: 512 },
   LOW:  { pr: 0.75, aa: false, shadows: false, mist: false, treeStep: 19,  shadowMap: 512 }
 };
+// --- ফোন-টিউন: প্রতি ফ্রেম GPU-তে যেসব জিনিস সবচেয়ে বেশি খরচ হয় সেগুলো বন্ধ ---
+if (IS_MOBILE) {
+  TIERS.HIGH.pr = 1.0; TIERS.HIGH.aa = false; TIERS.HIGH.shadows = false; TIERS.HIGH.mist = false; TIERS.HIGH.treeStep = 16;
+  TIERS.MID.pr = 0.85; TIERS.MID.treeStep = 17; TIERS.MID.mist = false;
+  TIERS.LOW.pr = 0.6;
+}
 // ============ WORLD PLACEMENTS — scaled dynamically to FINISH_Z (no 720 m hardcoded arrays) ============
 let BRIDGE_ZS = [], PUMP_Z = [], MUD_RANGES = [], SHOP_ZS = [], CHECKPOINT_ZS = [], LSCALE = 1;
 const effStep = (base) => base * Math.max(1, LSCALE * 0.5);   // decorative spacing grows sub-linearly so instance counts stay bounded on 2.4–3.8 km routes
@@ -1030,8 +1036,7 @@ const TIER_ORDER = ['LOW', 'MID', 'HIGH'];
 function detectTier() {
   if (!IS_MOBILE) return 'HIGH';
   const mem = navigator.deviceMemory || 4, cores = navigator.hardwareConcurrency || 4;
-  if (mem >= 8 && cores >= 8) return 'HIGH';
-  if (mem >= 4 && cores >= 6) return 'MID';
+  if (mem >= 4 && cores >= 6) return 'MID';   // ফোনে সর্বোচ্চ MID (HIGH অত্যন্ত ভারী)
   return 'LOW';
 }
 let START_TIER = detectTier();
@@ -1530,7 +1535,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
     // ==================== HDR POST-PROCESSING (bloom + filmic grade + vignette + grain) ====================
     // Manual pipeline (no external deps): scene → bright-pass → separable gaussian blur → graded composite.
     // Automatically skipped on LOW tier / if WebGL target setup fails.
-    const POST = { enabled: qTier !== 'LOW' };
+    const POST = { enabled: qTier !== 'LOW' && !IS_MOBILE };   // ফোন: ফুল-স্ক্রিন পোস্ট-প্রসেসিং বন্ধ
     (function initPost() {
       try {
         const size = new THREE.Vector2(); renderer.getSize(size);
@@ -1616,7 +1621,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
         window._post = {
           enabled: POST.enabled,
           setTier: function (name) {
-            this.enabled = name !== 'LOW';
+            this.enabled = name !== 'LOW' && !IS_MOBILE;
             compMat.uniforms.uBloom.value = name === 'MID' ? 0.45 : 0.85;
             compMat.uniforms.uGrain.value = name === 'MID' ? 0.012 : 0.026;
           },
@@ -3604,6 +3609,10 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
     document.getElementById('sign-ach').addEventListener('click', () => openMenuTab('ach'));
     {
       try {
+        if (IS_MOBILE && !localStorage.getItem('bbx_mobile_hint_v1')) {
+          localStorage.setItem('bbx_mobile_hint_v1', '1');
+          setTimeout(() => { try { toast('ফোনে খেললে মসৃণ হয় — ⚙ গেম সেটিংস → লো 🔋 বেছে নিন'); } catch (e) {} }, 900);
+        }
         if (!localStorage.getItem('bbx_welcome_v1')) { const wc = document.getElementById('welcome-card'); if (wc) wc.classList.remove('hidden'); }
         const wb = document.getElementById('welcome-close');
         if (wb) wb.addEventListener('click', () => { try { localStorage.setItem('bbx_welcome_v1', '1'); } catch (e) {} const wc = document.getElementById('welcome-card'); if (wc) wc.classList.add('hidden'); });
@@ -4118,11 +4127,13 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       if (activeCargo === 0 && !freeMode) endGame(false, 'সব কলা পড়ে গেছে!');
 
       // Update HUD
+      const _hc = (window._hudCache = window._hudCache || {});
+      const hc = (id) => (_hc[id] || (_hc[id] = document.getElementById(id)));
       const kmh = Math.abs(truck.speed) * 3.6;
       const pct = clamp((truck.pos.z / FINISH_Z) * 100, 0, 100);
-      document.getElementById('hud-speed').textContent = toBn(kmh);
+      (hc('hud-speed')||{}).textContent = toBn(kmh);
       { const sv = document.getElementById('speed-vignette'); if (sv) sv.style.opacity = String(Math.max(0, Math.min(0.6, (kmh - 70) / 140))); }
-      document.getElementById('hud-gear').textContent = truck.speed < -0.5 ? 'R' : toBn(curGear);
+      (hc('hud-gear')||{}).textContent = truck.speed < -0.5 ? 'R' : toBn(curGear);
       const deg = Math.round(Math.asin(clamp(slopeSin, -0.99, 0.99)) * 57.2958);
       const wsEl = document.getElementById('road-warn-sign');
       if (wsEl) {
@@ -4141,15 +4152,15 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
           wsEl.classList.add('hidden');
         }
       }
-      document.getElementById('hud-grade').textContent = (deg >= 0 ? '▲' : '▼') + toBn(Math.abs(deg)) + '°';
-      document.getElementById('hud-dist').textContent = `${toBn(Math.max(0, truck.pos.z))} মি`;
-      document.getElementById('hud-progress').style.width = `${pct}%`;
+      (hc('hud-grade')||{}).textContent = (deg >= 0 ? '▲' : '▼') + toBn(Math.abs(deg)) + '°';
+      (hc('hud-dist')||{}).textContent = `${toBn(Math.max(0, truck.pos.z))} মি`;
+      { const _p = hc('hud-progress'); if (_p) _p.style.width = `${pct}%`; }
       const eDot = document.getElementById('elev-dot');
       if (eDot && window._elevBounds) {
         eDot.setAttribute('cx', (pct * 2.0).toFixed(1));
         eDot.setAttribute('cy', (29 - ((roadHeight(truck.pos.z) - window._elevBounds.minH) / window._elevBounds.span) * 22).toFixed(1));
       }
-      { const cc = CARGO_TYPES[cargoType]; document.getElementById('hud-cargo').textContent = `${cc.icon} ${toBn(activeCargo)}/${toBn(cc.count)}`; }
+      { const cc = CARGO_TYPES[cargoType]; (hc('hud-cargo')||{}).textContent = `${cc.icon} ${toBn(activeCargo)}/${toBn(cc.count)}`; }
       {
       const wbx = document.getElementById('hud-wear-box');
       if (wbx) {
@@ -4693,12 +4704,12 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       if (window.__bbxTick) window.__bbxTick(dt);
       windU.value = performance.now() * 0.001;
       if (loopStartT === null) loopStartT = now;
-      if (dt > 0 && now - loopStartT > 4000) {
+      if (dt > 0 && now - loopStartT > 2000) {
         perfAcc += dt; perfFrames++; cooldown -= dt;
         if (perfAcc >= 2) {
           const fps = perfFrames / perfAcc; perfAcc = 0; perfFrames = 0;
           const idx = TIER_ORDER.indexOf(qTier), topIdx = TIER_ORDER.indexOf(START_TIER);
-          if (fps < 44 && idx > 0 && cooldown <= 0) { applyQuality(TIER_ORDER[idx - 1]); cooldown = 6; goodTime = 0; }
+          if (fps < 47 && idx > 0 && cooldown <= 0) { applyQuality(TIER_ORDER[idx - 1]); cooldown = 5; goodTime = 0; }
           else if (fps > 58 && idx < topIdx) {
             goodTime += 2;
             if (goodTime >= 10 && cooldown <= 0) { applyQuality(TIER_ORDER[idx + 1]); cooldown = 8; goodTime = 0; }
