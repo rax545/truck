@@ -176,7 +176,6 @@
            style="text-shadow: 0 2px 6px rgba(0,0,0,0.85);">
         বান্দরবান এক্সপ্রেস • ISUZU D-MAX
       </div>
-      <div class="text-[8px] font-bold text-emerald-300/80 tracking-[0.18em] mt-0.5" style="text-shadow: 0 2px 6px rgba(0,0,0,0.85);">✨ AI দিয়ে তৈরি বাংলা থ্রিডি গেম</div>
     </div>
 
     <!-- First-visit Welcome Card (একবারই দেখায়) -->
@@ -432,7 +431,7 @@
           <button data-w="storm" class="py-1.5 rounded-lg bg-white/10 border-2 border-transparent text-[11px] font-bold cursor-pointer">ঝড়</button>
         </div>
       </div>
-      <div class="text-[8px] text-stone-600 text-center pt-0.5 select-none">বিল্ড bbx-v29</div>
+      <div class="text-[8px] text-stone-600 text-center pt-0.5 select-none">বিল্ড bbx-v30</div>
       </div><!-- /menu-settings-group -->
       <div class="flex gap-2 mt-2">
         <button id="btn-free" type="button" class="w-[101px] sm:w-[120px] py-1.5 rounded-lg bg-black/45 border border-white/20 text-[11px] font-bold text-stone-200 cursor-pointer hover:bg-black/60 hover:text-white">🌲 ফ্রি রাইড</button>
@@ -4768,8 +4767,15 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       for (let i = 0; i < kids.length; i++) {
         const o = kids[i];
         if (o.isInstancedMesh) continue;                            // এক ড্র-কলে পুরো ম্যাপ
-        const d = Math.abs(o.position.z - cz);
-        o.visible = (d < DIST) && (o.userData.mist ? !!TIERS[qTier].mist : true);
+        if (o.userData.zhalf === undefined) {                     // একবার world-Box হিসাব, তারপর cache
+          try {
+            const b = new THREE.Box3().setFromObject(o);
+            if (isFinite(b.min.z) && isFinite(b.max.z) && b.max.z >= b.min.z) { o.userData.zc = (b.min.z + b.max.z) / 2; o.userData.zhalf = Math.max(1.5, (b.max.z - b.min.z) / 2); }
+            else { o.userData.zc = o.position.z || 0; o.userData.zhalf = 2; }
+          } catch (e) { o.userData.zc = o.position.z || 0; o.userData.zhalf = 2; }
+        }
+        const zc = o.userData.zc, zh = o.userData.zhalf;
+        o.visible = (cz + DIST > zc - zh) && (cz - DIST < zc + zh) && (o.userData.mist ? !!TIERS[qTier].mist : true);
       }
     }
     function loop(now) {
@@ -4793,7 +4799,13 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
           } else goodTime = 0;
         }
       }
-      if (window._post && window._post.enabled) window._post.render(scene, camera); else renderer.render(scene, camera);
+      try {
+        if (window._post && window._post.enabled) window._post.render(scene, camera); else renderer.render(scene, camera);
+      } catch (postErr) {
+        try { console.warn('post/render ব্যর্থ — POST বন্ধ করে direct render-এ ফিরছি', postErr); } catch (e) {}
+        try { if (window._post) window._post.enabled = false; } catch (e) {}
+        try { renderer.setRenderTarget(null); renderer.render(scene, camera); } catch (e2) { showErr('render ব্যর্থ: ' + String((e2 && e2.message) || e2)); }
+      }
       frameErrCount = 0;
       } catch (err) {
         frameErrCount++;
