@@ -39,6 +39,10 @@
 
   function myColor() { return SLOT_COLORS[cs.mySlot % MAX_PLAYERS]; }
   function myColorCss() { return SLOT_COLORS_CSS[cs.mySlot % MAX_PLAYERS]; }
+  function routeLabel() {
+    try { var r = window.BBX && window.BBX.route; if (r && r.name) return String(r.name) + ' রোড'; } catch (e) {}
+    return 'নীলাচল রোড';
+  }
   function playerCount() { return 1 + Object.keys(cs.guestConns).length; }
 
   // ========== PeerJS plumbing ==========
@@ -330,7 +334,7 @@
     if (!hud) {
       hud = document.createElement('div');
       hud.id = 'convoy-hud';
-      hud.className = 'fixed top-14 left-1/2 -translate-x-1/2 z-40 px-3 py-1.5 rounded-xl text-[10px] font-bold text-amber-200 bg-black/55 border border-amber-400/30 backdrop-blur-sm flex gap-2 items-center pointer-events-none';
+      hud.className = 'fixed top-16 sm:top-4 left-2 z-40 px-3 py-1.5 rounded-xl text-[10px] font-bold text-amber-200 bg-black/55 border border-amber-400/30 backdrop-blur-sm flex gap-2 items-center pointer-events-none';
       document.body.appendChild(hud);
     }
     hud.classList.remove('hidden');
@@ -341,7 +345,7 @@
       var pct = clamp01((cs.players[id].z || 0) / fin) * 100;
       return nm + ' ' + Math.round(pct) + '%';
     });
-    hud.textContent = '🚛 কনভয় ' + total + '/' + MAX_PLAYERS + (others.length ? ' · ' : '') + others.join(' · ');
+    hud.textContent = '🚛 কনভয় · ' + routeLabel() + ' · ' + total + '/' + MAX_PLAYERS + (others.length ? ' · ' : '') + others.join(' · ');
   }
 
   // ========== tick ==========
@@ -379,7 +383,7 @@
     if (!cs.isHost) return;
     var total = Object.keys(cs.slots).length;
     if (cs.finishOrder.length < total) return;
-    var order = cs.finishOrder.slice().sort(function (a, b) { return a.at - b.at; });
+    var order = cs.finishOrder.slice();   // হোস্টের কাছে পৌঁছানোর ক্রমই আসল অর্ডার
     var out = order.map(function (f) { return { name: f.name, win: f.win, at: f.at, id: f.id }; });
     broadcastToAll({ t: 'results', order: out });
     showResults(out);
@@ -431,6 +435,7 @@
     var list = el('convoy-roster');
     var startBtn = el('convoy-start-run');
     if (!list) return;
+    syncRouteSelect(cs.active && !cs.isHost);
     var roster = rosterArray();
     var rows = [];
     for (var i = 0; i < MAX_PLAYERS; i++) {
@@ -448,7 +453,7 @@
       if (cs.isHost) {
         startBtn.classList.remove('hidden');
         startBtn.disabled = n < 2;
-        startBtn.textContent = '🚩 যাত্রা শুরু! (' + n + '/' + MAX_PLAYERS + ')';
+        startBtn.textContent = '🚩 ' + routeLabel() + '-এ রওনা! (' + n + '/' + MAX_PLAYERS + ')';
         startBtn.style.opacity = n < 2 ? '0.55' : '1';
       } else {
         startBtn.classList.add('hidden');
@@ -456,8 +461,15 @@
     }
   }
 
+  function syncRouteSelect(disabled) {
+    var rs = el('convoy-route'); if (!rs) return;
+    try { var k = (window.BBX && window.BBX.routeKey) || 'nilachal'; if ([].some.call(rs.options, function (o) { return o.value === k; })) rs.value = k; } catch (e) {}
+    rs.disabled = !!disabled;
+  }
+
   function openOverlay() {
     var ov = el('convoy-overlay'); if (!ov) return;
+    syncRouteSelect(true);   // অতিথি (যোগ দেয়া) হলে পরে renderRoster() সেট করে
     var nameInp = el('convoy-name');
     if (nameInp && !nameInp.value) {
       var garageName = el('inp-driver');
@@ -519,6 +531,12 @@
     if (codeInp) codeInp.addEventListener('input', function () { codeInp.value = codeInp.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5); });
     var copyCode = el('convoy-copy-code'); if (copyCode) copyCode.addEventListener('click', function () { copyText(cs.code || '', 'কোড কপি হয়েছে'); });
     var copyLink = el('convoy-copy-link'); if (copyLink) copyLink.addEventListener('click', function () { var l = el('convoy-share-link'); copyText(l ? l.textContent : '', 'লিংক কপি হয়েছে'); });
+    var routeSel = el('convoy-route');
+    if (routeSel) routeSel.addEventListener('change', function () {
+      var v = routeSel.value;
+      try { var btn = document.querySelector('.route-btn[data-route="' + v + '"]'); if (btn) btn.click(); } catch (e) {}
+      renderRoster();
+    });
     var startRun = el('convoy-start-run'); if (startRun) startRun.addEventListener('click', function () {
       if (!cs.isHost) return;
       var rk = (window.BBX.routeKey) || 'nilachal';
