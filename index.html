@@ -12,8 +12,8 @@
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
   <link rel="apple-touch-icon" href="assets/icon-192.png" />
   <title>বান্দরবান এক্সপ্রেস — Isuzu D-Max 3D Off-Road</title>
-  <link rel="stylesheet" href="vendor/tailwind.css" />
-  <script src="vendor/three.min.js"></script>
+  <link rel="stylesheet" href="vendor/tailwind.css?v=22" />
+  <script src="vendor/three.min.js?v=22"></script>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
@@ -958,7 +958,7 @@ const TIERS = {
 if (IS_MOBILE) {
   TIERS.HIGH.pr = 1.0; TIERS.HIGH.aa = false; TIERS.HIGH.shadows = false; TIERS.HIGH.mist = false; TIERS.HIGH.treeStep = 16;
   TIERS.MID.pr = 0.85; TIERS.MID.treeStep = 17; TIERS.MID.mist = false;
-  TIERS.LOW.pr = 0.6;
+  TIERS.LOW.pr = 0.5;
 }
 // ============ WORLD PLACEMENTS — scaled dynamically to FINISH_Z (no 720 m hardcoded arrays) ============
 let BRIDGE_ZS = [], PUMP_Z = [], MUD_RANGES = [], SHOP_ZS = [], CHECKPOINT_ZS = [], LSCALE = 1;
@@ -2818,7 +2818,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       buildJungle();
       // Wildflower patches along the roadside (one instanced mesh = cheap)
       (function addWildflowers() {
-        const N = TIERS[qTier].treeStep > 12 ? 900 : 1600;
+        const N = TIERS[qTier].treeStep > 22 ? 450 : (TIERS[qTier].treeStep > 12 ? 750 : 1600);
         const inst = new THREE.InstancedMesh(new THREE.SphereGeometry(0.11, 6, 5), new THREE.MeshLambertMaterial({ color: 0xffffff }), N);
         const m4 = new THREE.Matrix4(), cc = new THREE.Color();
         const pal = [0xfde047, 0xf472b6, 0xffffff, 0xa78bfa, 0xfb923c];
@@ -4706,7 +4706,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       cullAcc += dt; if (cullAcc < 0.4) return; cullAcc = 0;
       if (!worldGroup) return;
       const cz = truck ? truck.pos.z : 0;
-      const DIST = qTier === 'HIGH' ? 300 : qTier === 'MID' ? 200 : 150;
+      const DIST = qTier === 'HIGH' ? 300 : qTier === 'MID' ? 200 : 110;
       const kids = worldGroup.children;
       for (let i = 0; i < kids.length; i++) {
         const o = kids[i];
@@ -4844,20 +4844,20 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
     });
   })();
   </script>
-  <script src="js/sound-v2.js"></script>
-  <script src="js/traffic.js"></script>
-  <script src="js/chase.js"></script>
-  <script src="js/drift-career.js"></script>
-  <script src="js/garage-visual.js"></script>
-  <script src="js/truck-mod.js"></script>
-  <script src="js/ghost.js"></script>
-  <script src="js/pwa.js"></script>
-  <script src="js/phase-a.js"></script>
-  <script src="js/phase-b.js"></script>
-  <script src="js/flood.js"></script>
-  <script src="js/phase-c.js"></script>
-  <script src="vendor/peerjs/peerjs.min.js"></script>
-  <script src="js/convoy.js"></script>
-  <script src="js/progress.js"></script>
+  <script src="js/sound-v2.js?v=22"></script>
+  <script src="js/traffic.js?v=22"></script>
+  <script src="js/chase.js?v=22"></script>
+  <script src="js/drift-career.js?v=22"></script>
+  <script src="js/garage-visual.js?v=22"></script>
+  <script src="js/truck-mod.js?v=22"></script>
+  <script src="js/ghost.js?v=22"></script>
+  <script src="js/pwa.js?v=22"></script>
+  <script src="js/phase-a.js?v=22"></script>
+  <script src="js/phase-b.js?v=22"></script>
+  <script src="js/flood.js?v=22"></script>
+  <script src="js/phase-c.js?v=22"></script>
+  <script src="vendor/peerjs/peerjs.min.js?v=22"></script>
+  <script src="js/convoy.js?v=22"></script>
+  <script src="js/progress.js?v=22"></script>
 </body>
 </html>

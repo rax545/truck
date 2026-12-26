@@ -2,25 +2,25 @@
    App shell is precached; GLB models/mp3s are cached
    runtime-first with immutable lifetime. Live FM audio
    streams are never intercepted. Bump VERSION to update. */
-var VERSION = 'bbx-v21-0';
+var VERSION = 'bbx-v22-0';
 var CORE = [
   './',
   'index.html',
   'manifest.webmanifest',
-  'vendor/three.min.js',
-  'vendor/tailwind.css',
-  'js/sound-v2.js',
-  'js/traffic.js',
-  'js/chase.js',
-  'js/drift-career.js',
-  'js/garage-visual.js',
-  'js/truck-mod.js',
-  'js/flood.js',
-  'js/ghost.js',
-  'js/pwa.js',
-  'js/phase-a.js',
-  'js/phase-b.js',
-  'js/phase-c.js',
+  'vendor/three.min.js?v=22',
+  'vendor/tailwind.css?v=22',
+  'js/sound-v2.js?v=22',
+  'js/traffic.js?v=22',
+  'js/chase.js?v=22',
+  'js/drift-career.js?v=22',
+  'js/garage-visual.js?v=22',
+  'js/truck-mod.js?v=22',
+  'js/flood.js?v=22',
+  'js/ghost.js?v=22',
+  'js/pwa.js?v=22',
+  'js/phase-a.js?v=22',
+  'js/phase-b.js?v=22',
+  'js/phase-c.js?v=22',
   'assets/icon-192.png',
   'assets/icon-512.png',
   'assets/icon.svg',
@@ -28,16 +28,16 @@ var CORE = [
   'assets/helper_fell.mp3',
   'map.html',
   'map-data/bd-places.json',
-  'vendor/leaflet/leaflet.js',
-  'vendor/leaflet/leaflet.css',
+  'vendor/leaflet/leaflet.js?v=22',
+  'vendor/leaflet/leaflet.css?v=22',
   'vendor/leaflet/images/marker-icon.png',
   'vendor/leaflet/images/marker-icon-2x.png',
   'vendor/leaflet/images/marker-shadow.png',
   'vendor/leaflet/images/layers.png',
   'vendor/leaflet/images/layers-2x.png',
-  'vendor/peerjs/peerjs.min.js',
-  'js/convoy.js',
-  'js/progress.js'
+  'vendor/peerjs/peerjs.min.js?v=22',
+  'js/convoy.js?v=22',
+  'js/progress.js?v=22'
 ];
 
 self.addEventListener('install', function (event) {
@@ -63,9 +63,9 @@ self.addEventListener('activate', function (event) {
 
 function isImmutableAsset(url) {
   return /\.(glb|mp3|png|svg)$/i.test(url.pathname) ||
-         url.pathname.indexOf('/vendor/') >= 0 ||
-         url.pathname.indexOf('/js/') >= 0;
+         url.pathname.indexOf('/vendor/') >= 0;
 }
+
 
 self.addEventListener('fetch', function (event) {
   var req = event.request;
@@ -85,6 +85,20 @@ self.addEventListener('fetch', function (event) {
       }).catch(function () {
         return caches.match('index.html');
       })
+    );
+    return;
+  }
+
+  // js কোড প্রতি রিলিজে বদলায় — সবসময় আগে নেটওয়ার্ক; অফলাইনে ক্যাশ
+  if (url.pathname.indexOf('/js/') === 0) {
+    event.respondWith(
+      fetch(req).then(function (res) {
+        if (res && (res.status === 200 || res.type === 'opaque')) {
+          var copy = res.clone();
+          caches.open(VERSION).then(function (c) { c.put(req, copy); });
+        }
+        return res;
+      }).catch(function () { return caches.match(req); })
     );
     return;
   }
