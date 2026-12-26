@@ -511,7 +511,7 @@
       if (typeof prevEnd === 'function') { try { return prevEnd(win, msg); } catch (e) {} }
     };
 
-    var btnOpen = el('btn-convoy'); if (btnOpen) btnOpen.addEventListener('click', openOverlay);
+    var openBtns = document.querySelectorAll('.convoy-open'); for (var i = 0; i < openBtns.length; i++) openBtns[i].addEventListener('click', openOverlay);
     var btnClose = el('convoy-close'); if (btnClose) btnClose.addEventListener('click', closeOverlay);
     var btnHost = el('convoy-host'); if (btnHost) btnHost.addEventListener('click', function () { teardown(true); hideCodePanel(); hostRoom(el('convoy-name') ? el('convoy-name').value : ''); });
     var btnJoin = el('convoy-join-btn'); if (btnJoin) btnJoin.addEventListener('click', function () { teardown(true); joinRoom(el('convoy-code') ? el('convoy-code').value : '', el('convoy-name') ? el('convoy-name').value : ''); });
