@@ -258,10 +258,19 @@
     var btn = el('btn-share-photo'); if (btn) btn.disabled = true;
     var finish = function () { if (btn) btn.disabled = false; };
     try {
+      // PDB ছাড়া স্ক্রিনশট — গেম এক ফ্রেম render করে দেয় (window.__bbxShoot)
+      if (window.__bbxShoot) {
+        window.__bbxShoot(function (blob) { handleBlob(blob); finish(); });
+        return;
+      }
       var c = document.getElementById('game-canvas') || document.querySelector('canvas');
       if (!c || !c.toBlob) { toastSafe('ছবি নেওয়া গেলো না'); finish(); return; }
-      c.toBlob(function (blob) {
-        if (!blob) { toastSafe('ছবি নেওয়া গেলো না'); finish(); return; }
+      c.toBlob(function (blob) { handleBlob(blob); finish(); }, 'image/png');
+      return;
+    } catch (e) { toastSafe('ছবি নেওয়া গেলো না'); finish(); return; }
+    // ---- blob → share/download ----
+    function handleBlob(blob) {
+        if (!blob) { toastSafe('ছবি নেওয়া গেলো না'); return; }
         var routeName = 'নীলাচল', drv = 'ওস্তাদ';
         try { if (window.BBX) { routeName = (BBX.route && BBX.route.name) || routeName; var d = BBX.driverName; if (d && String(d).trim()) drv = 'ওস্তাদ ' + String(d).trim(); } } catch (e) {}
         var text = '🚛 বান্দরবান এক্সপ্রেস — ' + routeName + ' রুট | ' + drv + '\n#বান্দরবানএক্সপ্রেস';
@@ -283,9 +292,7 @@
             toastSafe('ছবি ডাউনলোড হয়েছে');
           } catch (e) { toastSafe('শেয়ার করা গেলো না'); }
         }
-        finish();
-      }, 'image/png');
-    } catch (e) { toastSafe('ছবি নেওয়া গেলো না'); finish(); }
+    }
   }
 
   // ---- wiring ----
