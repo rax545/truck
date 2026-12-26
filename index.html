@@ -421,6 +421,7 @@
           <button data-w="storm" class="py-1.5 rounded-lg bg-white/10 border-2 border-transparent text-[11px] font-bold cursor-pointer">ঝড়</button>
         </div>
       </div>
+      <div class="text-[8px] text-stone-600 text-center pt-0.5 select-none">বিল্ড bbx-v22</div>
       </div><!-- /menu-settings-group -->
       <div class="flex gap-2 mt-2">
         <button id="btn-free" type="button" class="w-[101px] sm:w-[120px] py-1.5 rounded-lg bg-black/45 border border-white/20 text-[11px] font-bold text-stone-200 cursor-pointer hover:bg-black/60 hover:text-white">🌲 ফ্রি রাইড</button>
@@ -1036,8 +1037,7 @@ const TIER_ORDER = ['LOW', 'MID', 'HIGH'];
 function detectTier() {
   if (!IS_MOBILE) return 'HIGH';
   const mem = navigator.deviceMemory || 4, cores = navigator.hardwareConcurrency || 4;
-  if (mem >= 4 && cores >= 6) return 'MID';   // ফোনে সর্বোচ্চ MID (HIGH অত্যন্ত ভারী)
-  return 'LOW';
+  return 'LOW';   // ফোন সবসময় LOW থেকে শুরু; ফ্রেম ভালো থাকলে adaptive নিজেই MID-এ উঠবে
 }
 let START_TIER = detectTier();
 let qTier = START_TIER;
