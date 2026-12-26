@@ -693,3 +693,12 @@
 - LOW pr ০.৫→০.৬ (culling-এর ফ্রি হেডরুম)
 - টাইটেল স্ক্রিনে ছোট "✨ AI দিয়ে তৈরি বাংলা থ্রিডি গেম" ব্যাজ
 - SW → `bbx-v24-0`
+
+---
+
+## 🆕 v47 আপডেট — AI টেক্সচার + আর্ট-ডিরেকশন
+- `assets/tex/laterite.jpg` — AI-জেনারেটেড laterite মাটি; procedural canvas-এর উপর alpha-blend (০.৭৮) + speckle re-seed → কাছে থেকে দেখলেও flat লাগে না
+- `assets/tex/cloud1.png` / `cloud2.png` — কালো ব্যাকগ্রাউন্ডে AI মেঘ; sky dome-এ additive sprite (৭টি) — আকাশ ফাঁকা লাগে না
+- Fog একটু উষ্ণ করা হয়েছে (0xeadcc0 horizon-এর সাথে মিলিয়ে)
+- সবই **progressive enhancement** — ফাইল মিস/ফেইল হলে procedural look যেমন আছে তেমনই; boot আটকায় না
+- SW → `bbx-v25-0`, নতুন টেক্সচারগুলো CORE precache-এ; সেটিংসের বিল্ড স্ট্যাম্প → `bbx-v25`
