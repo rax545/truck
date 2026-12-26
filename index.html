@@ -547,96 +547,34 @@
           <linearGradient id="face-dark" x1="0" y1="0" x2="1" y2="0.15">
             <stop offset="0" stop-color="#77683f"/><stop offset="0.45" stop-color="#5f5130"/><stop offset="1" stop-color="#453a22"/>
           </linearGradient>
-          <linearGradient id="snow-grad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e8e2cd"/>
-          </linearGradient>
           <linearGradient id="foothill" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stop-color="#c0b183"/><stop offset="1" stop-color="#a08d5e"/>
           </linearGradient>
+          <linearGradient id="haor-grad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#8fc3de"/><stop offset="1" stop-color="#5b93b5"/>
+          </linearGradient>
+          <linearGradient id="snow-grad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e8e2cd"/>
+          </linearGradient>
+          <radialGradient id="relief-ne" cx="0.86" cy="0.1" r="0.62">
+            <stop offset="0" stop-color="#5f5130" stop-opacity="0.42"/><stop offset="1" stop-color="#5f5130" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="relief-nw" cx="0.04" cy="0.06" r="0.55">
+            <stop offset="0" stop-color="#40603a" stop-opacity="0.38"/><stop offset="1" stop-color="#40603a" stop-opacity="0"/>
+          </radialGradient>
         </defs>
         <rect x="0" y="0" width="320" height="312" fill="url(#parchment-hi)"/>
+        <rect x="0" y="0" width="320" height="312" fill="url(#relief-ne)"/>
+        <rect x="0" y="0" width="320" height="312" fill="url(#relief-nw)"/>
         <rect x="4" y="4" width="312" height="304" fill="none" stroke="#7c5a34" stroke-width="3.4"/>
         <rect x="10" y="10" width="300" height="292" fill="none" stroke="#7c5a34" stroke-width="0.9" opacity="0.65"/>
-        <!-- faint chart grid -->
         <path d="M60,10 V302 M120,10 V302 M180,10 V302 M240,10 V302 M10,80 H310 M10,160 H310 M10,240 H310" stroke="#6b4c26" stroke-width="0.55" stroke-dasharray="2.5 4" opacity="0.28"/>
-        <!-- sea (বঙ্গোপসাগর) bottom-right -->
-        <path d="M236,312 L320,312 L320,206 Q292,208 262,226 Q238,242 236,262 Z" fill="url(#sea-grad)" opacity="0.9"/>
+
+        <!-- বঙ্গোপসাগর (দক্ষিণ-পূর্ব) -->
+        <path d="M236,312 L320,312 L320,206 Q292,208 262,226 Q238,242 236,262 Z" fill="url(#sea-grad)" opacity="0.92"/>
         <path d="M254,262 q10,-5 20,0 q10,5 20,0 M262,282 q10,-5 20,0 q10,5 20,0 M250,300 q10,-5 20,0 q10,5 20,0" stroke="#eaf6fc" stroke-width="1.6" fill="none" opacity="0.85"/>
         <text x="279" y="240" font-size="9" font-style="italic" fill="#1d4e63" font-family="'Hind Siliguri',sans-serif" text-anchor="middle">বঙ্গোপসাগর</text>
-        <!-- Sangu river -->
-        <path d="M26,12 C64,52 46,92 84,124 C116,152 128,176 152,204 C176,232 226,244 262,300" fill="none" stroke="#3d7ea6" stroke-width="9" opacity="0.8" stroke-linecap="round"/>
-        <path d="M26,12 C64,52 46,92 84,124 C116,152 128,176 152,204 C176,232 226,244 262,300" fill="none" stroke="#a5d8ef" stroke-width="2.4" opacity="0.75" stroke-linecap="round" stroke-dasharray="6 9"/>
-        <text x="112" y="146" font-size="8.5" fill="#1d4e63" font-family="'Hind Siliguri',sans-serif" transform="rotate(38 112 146)">সাঙ্গু নদী</text>
-        <!-- ========== পর্বত ও প্রকৃতি (পুনঃআঁকা) ========== -->
-        <!-- সুদূর রেঞ্জ (দিগন্তে ধুসর শিখর) -->
-        <path d="M0,112 L18,88 L36,104 L56,66 L76,100 L94,80 L114,102 L134,68 L154,100 L176,58 L198,96 L220,72 L242,100 L264,66 L286,96 L320,82 L320,116 L0,116 Z" fill="url(#ridge-far)" opacity="0.78" stroke="#8f7e52" stroke-width="0.7" stroke-linejoin="round"/>
-        <!-- মেঘ + পাখি -->
-        <g stroke="#fffdf2" stroke-width="1.7" fill="none" opacity="0.95" stroke-linecap="round">
-          <path d="M52,34 q9,-6.5 18,0 q9,-6.5 18,0"/>
-          <path d="M196,17 q8,-5.5 16,0 q8,-5.5 16,0"/>
-        </g>
-        <path d="M148,42 q3,-3.2 6,0 q3,-3.2 6,0 M170,51 q2.5,-2.6 5,0 q2.5,-2.6 5,0" stroke="#3d2b16" stroke-width="0.9" fill="none" stroke-linecap="round"/>
-        <!-- নীলগিরি মাসফ (কেন্দ্র) — আলো/ছায়া ফেস -->
-        <path d="M36,126 L97,26 L122,126 Z" fill="url(#face-lit)" stroke="#453a22" stroke-width="1.2" stroke-linejoin="round"/>
-        <path d="M97,26 L150,126 L122,126 Z" fill="url(#face-dark)" stroke="#453a22" stroke-width="1.2" stroke-linejoin="round"/>
-        <path d="M148,126 L209,28 L228,126 Z" fill="url(#face-lit)" stroke="#453a22" stroke-width="1.2" stroke-linejoin="round"/>
-        <path d="M209,28 L264,126 L228,126 Z" fill="url(#face-dark)" stroke="#453a22" stroke-width="1.2" stroke-linejoin="round"/>
-        <!-- তুষারশৃঙ্গ -->
-        <path d="M84,47.5 L97,26 L110,47.5 L103,42.5 L97,49.5 L91,42.5 Z" fill="url(#snow-grad)" stroke="#8a7a55" stroke-width="0.6" opacity="0.98"/>
-        <path d="M194.5,51 L209,28 L224,51 L216.5,45.5 L209,53 L201.5,45.5 Z" fill="url(#snow-grad)" stroke="#8a7a55" stroke-width="0.6" opacity="0.98"/>
-        <!-- শৈলশিরা হ্যাচ (ছায়া ফেসে) -->
-        <path d="M108,52 L130,122 M113,66 L136,122 M217,52 L246,122 M222,68 L252,124" stroke="#2e2614" stroke-width="0.8" opacity="0.55" stroke-linecap="round"/>
-        <path d="M47,52 L70,120 M54,40 L80,120" stroke="#5b4a28" stroke-width="0.7" opacity="0.5" stroke-linecap="round"/>
-        <!-- ▲ নীলগিরি শৃঙ্গ টীকা -->
-        <path d="M132,22 l4.4,-7.6 l4.4,7.6 Z" fill="#3d2b16"/>
-        <text x="152" y="17.5" font-size="7.6" fill="#3d2b16" font-family="'Hind Siliguri',sans-serif" font-weight="800">নীলগিরি ~৯৩০ মি</text>
-        <!-- থানচি শ্রেণি (পশ্চিম) — দুই ফেস -->
-        <path d="M6,134 L48,62 L64,132 Z" fill="url(#face-lit)" stroke="#453a22" stroke-width="1.15" stroke-linejoin="round" opacity="0.97"/>
-        <path d="M48,62 L94,132 L64,132 Z" fill="url(#face-dark)" stroke="#453a22" stroke-width="1.15" stroke-linejoin="round" opacity="0.97"/>
-        <path d="M39,73.5 L48,62 L57,73.5 L52,70.5 L48,75.5 L44,70.5 Z" fill="url(#snow-grad)" stroke="#8a7a55" stroke-width="0.55" opacity="0.95"/>
-        <!-- জলপ্রপাত (থানচি মুখ) -->
-        <path d="M46,80 L41,110" stroke="#eaf6fc" stroke-width="2.1" stroke-dasharray="2.2 3.6" opacity="0.92" stroke-linecap="round"/>
-        <ellipse cx="41" cy="112.5" rx="4.6" ry="1.5" fill="#a5d8ef" stroke="#3d7ea6" stroke-width="0.6"/>
-        <!-- মালভূমি: লাগোয়া চূড়া (বাম নিচ) -->
-        <path d="M20,142 L33,118 L46,142 Z" fill="url(#face-lit)" stroke="#453a22" stroke-width="1" opacity="0.92" stroke-linejoin="round"/>
-        <path d="M28,126 L33,118 L38,126 Z" fill="url(#snow-grad)" opacity="0.9"/>
-        <!-- থানচি-সাইড শৈলশিরা -->
-        <path d="M12,178 L33,149 L54,178 Z" fill="url(#face-lit)" stroke="#453a22" stroke-width="1.05" opacity="0.9" stroke-linejoin="round"/>
-        <path d="M33,149 L74,178 L54,178 Z" fill="url(#face-dark)" stroke="#453a22" stroke-width="1" opacity="0.9" stroke-linejoin="round"/>
-        <path d="M24.5,159.5 L33,149 L41.5,159.5 L37,156.5 L33,161.5 L29,156.5 Z" fill="url(#snow-grad)" opacity="0.85"/>
-        <!-- সামনের পাদভূমি (পাহাড়ের তলা) -->
-        <path d="M0,158 Q26,138 52,152 T118,150 T186,156 T252,158 T320,150 L320,168 L0,168 Z" fill="url(#foothill)" opacity="0.66" stroke="#6b5a34" stroke-width="0.7" stroke-linejoin="round"/>
-        <!-- সেতু (নদীর উপরের আর্চ) -->
-        <g stroke="#fdf6e0" stroke-width="3.4" fill="none" stroke-linecap="round">
-          <path d="M132,196 Q140,185 148,196"/>
-          <path d="M234,256 Q243,245 252,256"/>
-        </g>
-        <g stroke="#7c5a34" stroke-width="1.5" fill="none" stroke-linecap="round">
-          <path d="M132,196 Q140,185 148,196"/>
-          <path d="M134.5,196 V199 M145.5,196 V199"/>
-          <path d="M234,256 Q243,245 252,256"/>
-          <path d="M236.5,256 V259 M249.5,256 V259"/>
-        </g>
-        <!-- জঙ্গল (পাইন গাছের গুচ্ছ) -->
-        <g fill="#3d5a35" opacity="0.92" stroke="#26401f" stroke-width="0.5" stroke-linejoin="round">
-          <path d="M148,99 L152.4,87.5 L156.8,99 Z"/><path d="M156,105 L160.2,94 L164.4,105 Z"/><path d="M142,106 L146,95.5 L150,106 Z"/>
-          <path d="M94,201 L98.4,189.5 L102.8,201 Z"/><path d="M102,206.5 L106.2,196 L110.4,206.5 Z"/><path d="M88,206.5 L92,196 L96,206.5 Z"/>
-          <path d="M203,127 L207.2,117 L211.4,127 Z"/><path d="M210,132 L214,122.5 L218,132 Z"/>
-          <path d="M120,142 L124,131.5 L128,142 Z"/><path d="M128,146.5 L131.7,137 L135.4,146.5 Z"/>
-          <path d="M240,138 L244.2,127.5 L248.4,138 Z"/>
-        </g>
-        <g stroke="#26401f" stroke-width="0.8" stroke-linecap="round">
-          <path d="M152.4,99 v3 M158.2,105 v3 M146,106 v2.6 M98.4,201 v3 M104.2,206.5 v3 M92,206.5 v2.6 M207.2,127 v3 M124,142 v3 M244.2,138 v3"/>
-        </g>
-        <!-- চা-বাগানের সারি (শ্রীমঙ্গল) -->
-        <g stroke="#40603a" stroke-width="1.5" fill="none" opacity="0.85" stroke-linecap="round">
-          <path d="M74,249 q13,-6.5 26,0 M80.5,255.5 q6.5,-3.4 13,0 M116,249 q13,-6.5 26,0 M122.5,255.5 q6.5,-3.4 13,0"/>
-        </g>
-        <!-- হাওর জলাশয় + খাগড়া + ছোট্ট নৌকা -->
-        <path d="M180,238 q11,-6.5 22,0.5 q9,6 -2.5,8.5 q-15.5,2.4 -19.5,-4 Z" fill="#6fa8cf" stroke="#3d7ea6" stroke-width="1.1" opacity="0.92"/>
-        <path d="M186.5,239.5 v-4.5 M193,238.5 v-5.5 M200,239 v-4.5" stroke="#40603a" stroke-width="1.1" stroke-linecap="round"/>
-        <path d="M186,243.5 q7,4.2 14,0 l-2.2,3 h-9.6 Z" fill="#6b4c26" stroke="#3d2b16" stroke-width="0.7" stroke-linejoin="round"/>
-        <!-- সমুদ্রতীর: বালি ফিতো + লাইটহাউস + তাল গাছ -->
+        <!-- সমুদ্রতীর + লাইটহাউস + খেজুর -->
         <path d="M262.5,227.5 Q239,243.5 236.5,262.5 L247,262 Q250.5,244.5 268.5,230.5 Z" fill="#efe0ae" opacity="0.95" stroke="#7c5a34" stroke-width="0.6"/>
         <g stroke="#3d2b16" stroke-width="0.9" stroke-linejoin="round">
           <path d="M295,215.5 L297.2,198 L301.2,198 L303.4,215.5 Z" fill="#b91c1c"/>
@@ -644,72 +582,169 @@
           <circle cx="299.2" cy="195.5" r="1.8" fill="#fde68a"/>
           <path d="M299.2,191.5 v-2.6" stroke-width="0.8"/>
         </g>
-        <g stroke="#3d5a35" stroke-width="1.35" fill="none" stroke-linecap="round">
+        <g stroke="#3d5a35" stroke-width="1.3" fill="none" stroke-linecap="round">
           <path d="M266,256 q1.8,-8.5 -1,-13 M265,243 q-6,-2.5 -8.5,2.5 M265,243 q6,-2.5 8.5,2.5 M265,243 q-3.5,-5.5 -8.5,-4.5 M265,243 q3.5,-5.5 8.5,-4.5 M265,243 q0,-7.5 -5.5,-8.5 M265,243 q0,-7.5 5.5,-8.5"/>
-          <path d="M290,247 q1.6,-8 -0.8,-12 M289.2,235 q-5.5,-2.3 -8,2.3 M289.2,235 q5.5,-2.3 8,2.3 M289.2,235 q-3.2,-5 -7.8,-4.2 M289.2,235 q3.2,-5 7.8,-4.2"/>
         </g>
         <path d="M266,256 q1.8,-8.5 -1,-13" stroke="#5b4636" stroke-width="1.6" fill="none"/>
-        <path d="M290,247 q1.6,-8 -0.8,-12" stroke="#5b4636" stroke-width="1.5" fill="none"/>
-        <!-- মাতামুহুরী নদী (কক্সবাজার → সাগর) -->
-        <path d="M272,276 C281,270 291,261 301,249" stroke="#3d7ea6" stroke-width="3.1" fill="none" opacity="0.85" stroke-linecap="round"/>
-        <!-- dashed route connecting all seven -->
-        <path d="M84,74 L152,116 L58,152 L188,164 L104,218 L224,228 L278,276" fill="none" stroke="#b91c1c" stroke-width="2.3" stroke-dasharray="7 5" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
-        <!-- compass rose -->
-        <g transform="translate(277,42)" stroke="#3d2b16" fill="#3d2b16">
-          <circle r="15" fill="#f8eedb" stroke-width="1.6" opacity="0.95"/>
-          <path d="M0,-11 L3.4,3 L0,0.6 L-3.4,3 Z" fill="#b91c1c" stroke="none"/>
-          <path d="M0,11 L2.6,1.5 L-2.6,1.5 Z" opacity="0.55"/>
-          <text y="-18" font-size="9.5" text-anchor="middle" stroke="none" font-family="Georgia,serif" font-weight="bold">N</text>
+
+        <!-- ===== উত্তর-পূর্ব: কেওক্রাডং রেঞ্জ (মায়ানমার সীমান্ত) ===== -->
+        <path d="M196,84 L214,44 L230,72 L244,34 L262,66 L276,30 L294,62 L308,40 L320,70 L320,92 L196,92 Z" fill="url(#ridge-far)" opacity="0.82" stroke="#8f7e52" stroke-width="0.7" stroke-linejoin="round"/>
+        <path d="M204,88 L234,30 L256,88 Z" fill="url(#face-lit)" stroke="#453a22" stroke-width="1" stroke-linejoin="round" opacity="0.95"/>
+        <path d="M234,30 L266,88 L256,88 Z" fill="url(#face-dark)" stroke="#453a22" stroke-width="1" stroke-linejoin="round" opacity="0.95"/>
+        <path d="M222,43 L234,30 L246,43 L240,39.5 L234,46 L228,39.5 Z" fill="url(#snow-grad)" stroke="#8a7a55" stroke-width="0.5" opacity="0.95"/>
+        <path d="M252,88 L283,26 L308,88 Z" fill="url(#face-lit)" stroke="#453a22" stroke-width="1" stroke-linejoin="round" opacity="0.95"/>
+        <path d="M283,26 L320,88 L308,88 Z" fill="url(#face-dark)" stroke="#453a22" stroke-width="1" stroke-linejoin="round" opacity="0.95"/>
+        <path d="M271,39.5 L283,26 L295,39.5 L289,35.5 L283,42 L277,35.5 Z" fill="url(#snow-grad)" stroke="#8a7a55" stroke-width="0.5" opacity="0.95"/>
+        <path d="M244,48 L258,84 M279,46 L300,84" stroke="#2e2614" stroke-width="0.7" opacity="0.5" stroke-linecap="round"/>
+        <path d="M247,32 l4.6,-8 l4.6,8 Z" fill="#3d2b16"/>
+        <text x="259" y="33.5" font-size="6.8" fill="#3d2b16" font-family="'Hind Siliguri',sans-serif" font-weight="800">কেওক্রাডং ~৯৬৭ মি</text>
+        <!-- সীমান্ত রেখা (মায়ানমার) -->
+        <path d="M238,4 L318,64" stroke="#b91c1c" stroke-width="2" stroke-dasharray="7 3.5 1.6 3.5" opacity="0.85" stroke-linecap="round"/>
+        <text x="284" y="14" font-size="6.6" fill="#b91c1c" font-family="'Hind Siliguri',sans-serif" font-weight="800" transform="rotate(33 284 14)">মায়ানমার সীমান্ত</text>
+
+        <!-- ===== হাওর বেসিন (সুনামগঞ্জ) — উত্তরাঞ্চল জলাভূমি ===== -->
+        <g opacity="0.95">
+          <ellipse cx="122" cy="15" rx="13" ry="6.2" fill="url(#haor-grad)" stroke="#3d7ea6" stroke-width="0.7"/>
+          <ellipse cx="148" cy="12" rx="11" ry="5.4" fill="url(#haor-grad)" stroke="#3d7ea6" stroke-width="0.7"/>
+          <ellipse cx="135" cy="22" rx="9" ry="4.4" fill="url(#haor-grad)" stroke="#3d7ea6" stroke-width="0.6"/>
+          <path d="M113,15.5 v-3.4 M120,16 v-4 M141,13 v-3.4 M149,12.5 v-4 M132,22.5 v-3" stroke="#40603a" stroke-width="0.8" stroke-linecap="round"/>
+          <path d="M117,18.5 q6,3.4 12,0 l-1.8,2.4 h-8.4 Z" fill="#6b4c26" stroke="#3d2b16" stroke-width="0.55" stroke-linejoin="round"/>
+          <text x="135" y="8.5" font-size="5.6" fill="#1d4e63" font-family="'Hind Siliguri',sans-serif" font-weight="700" text-anchor="middle">হাওর বেসিন</text>
         </g>
-        <!-- ======= ROUTE NODES (clickable) ======= -->
+
+        <!-- ===== শ্রীমঙ্গল (উত্তর-পশ্চিম, চা বাগান) ===== -->
+        <path d="M0,44 Q18,26 40,42 Q56,54 76,46 L76,60 L0,60 Z" fill="url(#foothill)" opacity="0.55" stroke="#6b5a34" stroke-width="0.6"/>
+        <g stroke="#40603a" stroke-width="1.35" fill="none" opacity="0.85" stroke-linecap="round">
+          <path d="M18,53.5 q11,-5.5 22,0 M23.5,58.7 q5.5,-3 11,0 M47,53.5 q11,-5.5 22,0 M52.5,58.7 q5.5,-3 11,0"/>
+        </g>
+
+        <!-- সাঙ্গু নদী (মায়ানমার → থানচি → রুমা → বান্দরবান → চট্টগ্রাম) -->
+        <path d="M206,-2 C192,26 168,30 138,36 C112,41 92,50 90,72 C88,96 106,108 122,124 C140,142 152,150 158,168 C164,190 158,214 148,238 C142,258 138,282 136,314" fill="none" stroke="#3d7ea6" stroke-width="8.5" opacity="0.82" stroke-linecap="round"/>
+        <path d="M206,-2 C192,26 168,30 138,36 C112,41 92,50 90,72 C88,96 106,108 122,124 C140,142 152,150 158,168 C164,190 158,214 148,238 C142,258 138,282 136,314" fill="none" stroke="#a5d8ef" stroke-width="2.1" opacity="0.75" stroke-linecap="round" stroke-dasharray="6 9"/>
+        <text x="141" y="249" font-size="8" fill="#1d4e63" font-family="'Hind Siliguri',sans-serif" transform="rotate(74 141 249)">সাঙ্গু নদী</text>
+
+        <!-- বগা লেক (রুমা) -->
+        <ellipse cx="172" cy="78" rx="6.2" ry="3.6" fill="url(#haor-grad)" stroke="#3d7ea6" stroke-width="0.8"/>
+        <text x="182" y="75" font-size="6.3" fill="#1d4e63" font-family="'Hind Siliguri',sans-serif" font-weight="700">বগা লেক</text>
+
+        <!-- ===== সড়ক নেটওয়ার্ক ===== -->
+        <g stroke="#5b4636" stroke-width="2.6" fill="none" stroke-linecap="round" opacity="0.9">
+          <path d="M150,161 C138,146 130,132 122,122 C112,112 103,96 96,84 C92,74 90,64 92,52"/>
+          <path d="M150,161 C155,148 158,132 160,116"/>
+          <path d="M150,166 C170,178 192,196 214,216 C234,234 254,250 276,268"/>
+          <path d="M150,163 C110,168 70,172 28,178"/>
+        </g>
+        <g stroke="#e9dcc0" stroke-width="0.8" fill="none" stroke-linecap="round" stroke-dasharray="4 4" opacity="0.85">
+          <path d="M150,161 C138,146 130,132 122,122 C112,112 103,96 96,84 C92,74 90,64 92,52"/>
+          <path d="M150,166 C170,178 192,196 214,216 C234,234 254,250 276,268"/>
+        </g>
+        <!-- বগা লেক পথ (পাহাড়ি ট্রেল) -->
+        <path d="M122,122 C132,110 146,98 158,92 C163,89 167,85 170,80" stroke="#5b4636" stroke-width="1.5" fill="none" stroke-dasharray="2.5 3.5" opacity="0.85" stroke-linecap="round"/>
+        <!-- চট্টগ্রাম তীর -->
+        <path d="M28,178 L12,180" stroke="#5b4636" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M17,173 L8,180 L17,187" stroke="#5b4636" stroke-width="2.2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+        <text x="40" y="171" font-size="6.6" fill="#5b4636" font-family="'Hind Siliguri',sans-serif" font-weight="700">চট্টগ্রাম ৭৭ কিমি</text>
+
+        <!-- সেতু (সাঙ্গু নদী পার) -->
+        <g stroke="#fdf6e0" stroke-width="3.2" fill="none" stroke-linecap="round">
+          <path d="M113,100 Q121,90.5 129,100"/>
+          <path d="M151,176 Q159,166 167,176"/>
+        </g>
+        <g stroke="#7c5a34" stroke-width="1.4" fill="none" stroke-linecap="round">
+          <path d="M113,100 Q121,90.5 129,100"/>
+          <path d="M115.3,100 V103 M126.7,100 V103"/>
+          <path d="M151,176 Q159,166 167,176"/>
+          <path d="M153.3,176 V179 M164.7,176 V179"/>
+        </g>
+
+        <!-- নীলাচল ও নীলগিরি শৃঙ্গ (জেলা সদরের উত্তর) -->
+        <path d="M112,132 L133,94 L154,132 Z" fill="url(#face-lit)" stroke="#453a22" stroke-width="1" stroke-linejoin="round" opacity="0.95"/>
+        <path d="M133,94 L156,132 L146,132 Z" fill="url(#face-dark)" stroke="#453a22" stroke-width="1" stroke-linejoin="round" opacity="0.95"/>
+        <path d="M123,106 L133,94 L143,106 L137.5,102.5 L133,108.5 L128.5,102.5 Z" fill="url(#snow-grad)" stroke="#8a7a55" stroke-width="0.5" opacity="0.95"/>
+        <path d="M138,104 L150,130" stroke="#2e2614" stroke-width="0.65" opacity="0.5" stroke-linecap="round"/>
+
+        <!-- জঙ্গলের গুচ্ছ -->
+        <g fill="#3d5a35" opacity="0.92" stroke="#26401f" stroke-width="0.45" stroke-linejoin="round">
+          <path d="M104,150 L108.4,139 L112.8,150 Z"/>
+          <path d="M112,157 L116,147.5 L120,157 Z"/>
+          <path d="M186,146 L190.4,135 L194.8,146 Z"/>
+          <path d="M194,153 L198,144 L202,153 Z"/>
+          <path d="M70,224 L74.4,213 L78.8,224 Z"/>
+          <path d="M78,231 L82.2,221.5 L86.4,231 Z"/>
+          <path d="M96,240 L100.2,230.5 L104.4,240 Z"/>
+          <path d="M228,146 L232.2,136.5 L236.4,146 Z"/>
+        </g>
+        <g stroke="#26401f" stroke-width="0.75" stroke-linecap="round">
+          <path d="M108.4,150 v2.6 M116,157 v2.6 M190.4,146 v2.6 M198,153 v2.4 M74.4,224 v2.6 M82.2,231 v2.4 M100.2,240 v2.4 M232.2,146 v2.4"/>
+        </g>
+
+        <!-- ★ বান্দরবান জেলা সদর -->
+        <path d="M158,166 L160.6,172.4 L167.6,172.5 L162,176.6 L164.2,183.3 L158,179.3 L151.8,183.3 L154,176.6 L148.4,172.5 L155.4,172.4 Z" fill="#b91c1c" stroke="#5f0f0f" stroke-width="0.7" stroke-linejoin="round"/>
+        <text x="158" y="196" font-size="8" fill="#3d2b16" font-family="'Hind Siliguri',sans-serif" font-weight="800" text-anchor="middle">বান্দরবান</text>
+        <text x="158" y="205.5" font-size="5.6" fill="#6b4c26" font-family="'Hind Siliguri',sans-serif" text-anchor="middle">জেলা সদর</text>
+
+        <!-- ম্যাপের স্কেল -->
+        <g stroke="#3d2b16" stroke-width="1.3" stroke-linecap="round">
+          <path d="M104,296 H160"/>
+          <path d="M104,292.5 V299.5 M132,292.5 V299.5 M160,292.5 V299.5"/>
+        </g>
+        <text x="104" y="290.5" font-size="6" fill="#3d2b16" font-family="'Hind Siliguri',sans-serif" text-anchor="middle">০</text>
+        <text x="132" y="290.5" font-size="6" fill="#3d2b16" font-family="'Hind Siliguri',sans-serif" text-anchor="middle">২০</text>
+        <text x="160" y="290.5" font-size="6" fill="#3d2b16" font-family="'Hind Siliguri',sans-serif" text-anchor="middle">৪০ কিমি</text>
+
+        <!-- কম্পাস (নিচে-বামে) -->
+        <g transform="translate(34,262)" stroke="#3d2b16" fill="#3d2b16">
+          <circle r="13.5" fill="#f8eedb" stroke-width="1.4" opacity="0.95"/>
+          <path d="M0,-10 L3.1,2.7 L0,0.5 L-3.1,2.7 Z" fill="#b91c1c" stroke="none"/>
+          <path d="M0,10 L2.3,1.3 L-2.3,1.3 Z" opacity="0.55"/>
+          <text y="-16" font-size="8.5" text-anchor="middle" stroke="none" font-family="Georgia,serif" font-weight="bold">N</text>
+        </g>
+
+        <!-- ======= রুট নোড (ক্লিকযোগ্য) ======= -->
         <g data-map-route="nilachal" class="map-node" style="cursor:pointer">
-          <circle cx="84" cy="74" r="12.5" fill="transparent"/>
-          <circle class="core" cx="84" cy="74" r="7.2" fill="#fdf3d0" stroke="#5b4636" stroke-width="1.8"/>
-          <text x="84" y="77" font-size="8.5" text-anchor="middle" fill="#3d2b16" font-weight="800">১</text>
-          <text x="84" y="60" font-size="9" text-anchor="middle" fill="#3d2b16" font-family="'Hind Siliguri',sans-serif" font-weight="700">নীলাচল</text>
-          <text x="84" y="91" font-size="6.4" text-anchor="middle" fill="#7a5a34">●● সহজ-মাঝারি</text>
+          <circle cx="132" cy="146" r="11" fill="transparent"/>
+          <circle class="core" cx="132" cy="146" r="6.6" fill="#fdf3d0" stroke="#5b4636" stroke-width="1.6"/>
+          <text x="132" y="148.8" font-size="7.6" text-anchor="middle" fill="#3d2b16" font-weight="800">১</text>
+          <text x="120" y="136" font-size="8.5" text-anchor="middle" fill="#3d2b16" font-family="'Hind Siliguri',sans-serif" font-weight="700">নীলাচল</text>
         </g>
         <g data-map-route="nilgiri" class="map-node" style="cursor:pointer">
-          <circle cx="152" cy="116" r="12.5" fill="transparent"/>
-          <circle class="core" cx="152" cy="116" r="7.2" fill="#fdf3d0" stroke="#5b4636" stroke-width="1.8"/>
-          <text x="152" y="119" font-size="8.5" text-anchor="middle" fill="#3d2b16" font-weight="800">২</text>
-          <text x="152" y="102" font-size="9" text-anchor="middle" fill="#3d2b16" font-family="'Hind Siliguri',sans-serif" font-weight="700">নীলগিরি</text>
-          <text x="152" y="133" font-size="6.4" text-anchor="middle" fill="#7a5a34">●●● কঠিন</text>
+          <circle cx="163" cy="110" r="11" fill="transparent"/>
+          <circle class="core" cx="163" cy="110" r="6.6" fill="#fdf3d0" stroke="#5b4636" stroke-width="1.6"/>
+          <text x="163" y="112.8" font-size="7.6" text-anchor="middle" fill="#3d2b16" font-weight="800">২</text>
+          <text x="163" y="95" font-size="8.5" text-anchor="middle" fill="#3d2b16" font-family="'Hind Siliguri',sans-serif" font-weight="700">নীলগিরি ▲</text>
         </g>
         <g data-map-route="thanchi" class="map-node" style="cursor:pointer">
-          <circle cx="58" cy="152" r="12.5" fill="transparent"/>
-          <circle class="core" cx="58" cy="152" r="7.2" fill="#fdf3d0" stroke="#5b4636" stroke-width="1.8"/>
-          <text x="58" y="155" font-size="8.5" text-anchor="middle" fill="#3d2b16" font-weight="800">৩</text>
-          <text x="58" y="138" font-size="9" text-anchor="middle" fill="#3d2b16" font-family="'Hind Siliguri',sans-serif" font-weight="700">থানচি</text>
-          <text x="58" y="169" font-size="6.8" text-anchor="middle" fill="#b91c1c" font-weight="800">●●●● সাইদুর ⚠</text>
+          <circle cx="88" cy="47" r="11" fill="transparent"/>
+          <circle class="core" cx="88" cy="47" r="6.6" fill="#fdf3d0" stroke="#5b4636" stroke-width="1.6"/>
+          <text x="88" y="49.8" font-size="7.6" text-anchor="middle" fill="#3d2b16" font-weight="800">৩</text>
+          <text x="88" y="34" font-size="8.5" text-anchor="middle" fill="#3d2b16" font-family="'Hind Siliguri',sans-serif" font-weight="700">থানচি</text>
+          <text x="88" y="62" font-size="6.4" text-anchor="middle" fill="#b91c1c" font-weight="800">●●●● সাইদুর ⚠</text>
         </g>
         <g data-map-route="sangu" class="map-node" style="cursor:pointer">
-          <circle cx="188" cy="164" r="12.5" fill="transparent"/>
-          <circle class="core" cx="188" cy="164" r="7.2" fill="#fdf3d0" stroke="#5b4636" stroke-width="1.8"/>
-          <text x="188" y="167" font-size="8.5" text-anchor="middle" fill="#3d2b16" font-weight="800">৪</text>
-          <text x="188" y="150" font-size="9" text-anchor="middle" fill="#3d2b16" font-family="'Hind Siliguri',sans-serif" font-weight="700">সাঙ্গু ভ্যালি</text>
-          <text x="188" y="181" font-size="6.8" text-anchor="middle" fill="#b91c1c" font-weight="800">●●●● সাইদুর ⚠</text>
+          <circle cx="111" cy="108" r="11" fill="transparent"/>
+          <circle class="core" cx="111" cy="108" r="6.6" fill="#fdf3d0" stroke="#5b4636" stroke-width="1.6"/>
+          <text x="111" y="110.8" font-size="7.6" text-anchor="middle" fill="#3d2b16" font-weight="800">৪</text>
+          <text x="111" y="125.5" font-size="8.5" text-anchor="middle" fill="#3d2b16" font-family="'Hind Siliguri',sans-serif" font-weight="700">সাঙ্গু ভ্যালি</text>
+          <text x="111" y="137" font-size="6.4" text-anchor="middle" fill="#b91c1c" font-weight="800">●●●● সাইদুর ⚠</text>
         </g>
         <g data-map-route="srimangal" class="map-node" style="cursor:pointer">
-          <circle cx="104" cy="218" r="12.5" fill="transparent"/>
-          <circle class="core" cx="104" cy="218" r="7.2" fill="#fdf3d0" stroke="#5b4636" stroke-width="1.8"/>
-          <text x="104" y="221" font-size="8.5" text-anchor="middle" fill="#3d2b16" font-weight="800">৫</text>
-          <text x="104" y="204" font-size="9" text-anchor="middle" fill="#3d2b16" font-family="'Hind Siliguri',sans-serif" font-weight="700">শ্রীমঙ্গল</text>
-          <text x="104" y="235" font-size="6.4" text-anchor="middle" fill="#7a5a34">●● সহজ</text>
+          <circle cx="38" cy="26" r="11" fill="transparent"/>
+          <circle class="core" cx="38" cy="26" r="6.6" fill="#fdf3d0" stroke="#5b4636" stroke-width="1.6"/>
+          <text x="38" y="28.8" font-size="7.6" text-anchor="middle" fill="#3d2b16" font-weight="800">৫</text>
+          <text x="38" y="13.5" font-size="8" text-anchor="middle" fill="#3d2b16" font-family="'Hind Siliguri',sans-serif" font-weight="700">শ্রীমঙ্গল</text>
         </g>
         <g data-map-route="haor" class="map-node" style="cursor:pointer">
-          <circle cx="224" cy="228" r="12.5" fill="transparent"/>
-          <circle class="core" cx="224" cy="228" r="7.2" fill="#fdf3d0" stroke="#5b4636" stroke-width="1.8"/>
-          <text x="224" y="231" font-size="8.5" text-anchor="middle" fill="#3d2b16" font-weight="800">৬</text>
-          <text x="224" y="214" font-size="9" text-anchor="middle" fill="#3d2b16" font-family="'Hind Siliguri',sans-serif" font-weight="700">হাওর পাড়</text>
-          <text x="224" y="245" font-size="6.4" text-anchor="middle" fill="#7a5a34">●● ভেঙে পড়া পথ</text>
+          <circle cx="133" cy="15" r="11" fill="transparent"/>
+          <circle class="core" cx="133" cy="15" r="6.6" fill="#fdf3d0" stroke="#5b4636" stroke-width="1.6"/>
+          <text x="133" y="17.8" font-size="7.6" text-anchor="middle" fill="#3d2b16" font-weight="800">৬</text>
+          <text x="133" y="36.5" font-size="8" text-anchor="middle" fill="#3d2b16" font-family="'Hind Siliguri',sans-serif" font-weight="700">হাওর পাড়</text>
         </g>
         <g data-map-route="coxs" class="map-node" style="cursor:pointer">
-          <circle cx="278" cy="276" r="12.5" fill="transparent"/>
-          <circle class="core" cx="278" cy="276" r="7.2" fill="#fdf3d0" stroke="#5b4636" stroke-width="1.8"/>
-          <text x="278" y="279" font-size="8.5" text-anchor="middle" fill="#3d2b16" font-weight="800">৭</text>
-          <text x="278" y="262" font-size="9" text-anchor="middle" fill="#3d2b16" font-family="'Hind Siliguri',sans-serif" font-weight="700">কক্সবাজার</text>
-          <text x="278" y="293" font-size="6.4" text-anchor="middle" fill="#7a5a34">●●● সমুদ্রতীর</text>
+          <circle cx="276" cy="268" r="11" fill="transparent"/>
+          <circle class="core" cx="276" cy="268" r="6.6" fill="#fdf3d0" stroke="#5b4636" stroke-width="1.6"/>
+          <text x="276" y="270.8" font-size="7.6" text-anchor="middle" fill="#3d2b16" font-weight="800">৭</text>
+          <text x="276" y="252" font-size="8.5" text-anchor="middle" fill="#3d2b16" font-family="'Hind Siliguri',sans-serif" font-weight="700">কক্সবাজার</text>
+          <text x="276" y="288" font-size="6.2" text-anchor="middle" fill="#7a5a34" font-weight="700">●●● সমুদ্রতীর</text>
         </g>
       </svg>
       <style>#map-svg .map-node .core{transition:fill .15s, stroke .15s}#map-svg .map-node:hover .core{fill:#fde68a;stroke:#b45309}#map-svg text{paint-order:stroke fill;stroke:#f4e8c8;stroke-width:2.5px;stroke-linejoin:round}#map-svg .core+text,#map-svg circle+text{stroke-width:2.2px}</style>
@@ -720,8 +755,8 @@
       <div class="px-3.5 pb-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[7.6px] text-[#5b4636]" style="border-top:1px dashed rgba(124,90,52,.45); padding-top:6px">
         <span><b>কঠিনতা:</b> ● সহজ · ●● মাঝারি · ●●● কঠিন · ●●●● সাইদুর</span>
         <span class="font-bold" style="color:#b91c1c">⚠ বিপজ্জনক পাহাড়ি রাস্তা: থানচি · সাঙ্গু ভ্যালি</span>
-        <span>▲ পর্বতশৃঙ্গ · 🌊 হাওর · 🌴 সমুদ্রসৈকত খেজুর</span>
-        <span><b>⌒</b> সেতু (সাঙ্গু নদী পার) · <b>⚑</b> চেকপয়েন্ট প্রতি ৫০০ মি · <b>🏁</b> ফিনিশ</span>
+        <span>▲ পর্বতশৃঙ্গ · 🌊 হাওর · ⌒ সেতু · ★ জেলা সদর</span>
+        <span style="color:#b91c1c"><b>-.-</b> সীমান্ত = মায়ানমার · হস্তনির্মিত — আনুমানিক, স্কেলে নয়</span>
       </div>
     </div>
   </div>
