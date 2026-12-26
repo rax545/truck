@@ -702,3 +702,12 @@
 - Fog একটু উষ্ণ করা হয়েছে (0xeadcc0 horizon-এর সাথে মিলিয়ে)
 - সবই **progressive enhancement** — ফাইল মিস/ফেইল হলে procedural look যেমন আছে তেমনই; boot আটকায় না
 - SW → `bbx-v25-0`, নতুন টেক্সচারগুলো CORE precache-এ; সেটিংসের বিল্ড স্ট্যাম্প → `bbx-v25`
+
+---
+
+## 🆕 v48 আপডেট — v47-এর ফিক্স (ফোনকে হালকা + মেঘ/মাটি স্বাভাবিক)
+- **`preserveDrawingBuffer` বাদ** — ফোন GPU-তে প্রতি-ফ্রেম extra resolve; স্ক্রিনশট এখন `window.__bbxShoot` (এক ফ্রেম render → সাথেসাথে toBlob) দিয়ে — PDB-র কোনো খরচ নেই
+- **মেঘ: additive glow-blob → luminance→alpha রূপান্তর** (runtime canvas) + normal blending — আকাশ আর সাদা ঢল/গোলগাল উজ্জ্বল blob নয়
+- **AI laterite blend ০.৭৮ → ০.৩০** — মাটির আসল হালকা laterite-রঙ বজায় থাকে, শুধু হালকা photo-দানা
+- fog রঙ আগের `0xc4cfc4`-এ ফেরত
+- SW → `bbx-v26-0`; সেটিংসের বিল্ড স্ট্যাম্প → `bbx-v26`

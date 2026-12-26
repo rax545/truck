@@ -422,7 +422,7 @@
           <button data-w="storm" class="py-1.5 rounded-lg bg-white/10 border-2 border-transparent text-[11px] font-bold cursor-pointer">ঝড়</button>
         </div>
       </div>
-      <div class="text-[8px] text-stone-600 text-center pt-0.5 select-none">বিল্ড bbx-v25</div>
+      <div class="text-[8px] text-stone-600 text-center pt-0.5 select-none">বিল্ড bbx-v26</div>
       </div><!-- /menu-settings-group -->
       <div class="flex gap-2 mt-2">
         <button id="btn-free" type="button" class="w-[101px] sm:w-[120px] py-1.5 rounded-lg bg-black/45 border border-white/20 text-[11px] font-bold text-stone-200 cursor-pointer hover:bg-black/60 hover:text-white">🌲 ফ্রি রাইড</button>
@@ -1417,7 +1417,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
 
     // ==================== THREE.JS SCENE ====================
     const canvas = document.getElementById('game-canvas');
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: TIERS[qTier].aa, powerPreference: 'high-performance', preserveDrawingBuffer: true });
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: TIERS[qTier].aa, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, TIERS[qTier].pr));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.shadowMap.enabled = TIERS[qTier].shadows;
@@ -1427,7 +1427,12 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
     renderer.outputEncoding = THREE.sRGBEncoding;
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0xcfccc2, qTier === 'LOW' ? 0.0034 : qTier === 'MID' ? 0.0028 : 0.0024);
+    scene.fog = new THREE.FogExp2(0xc4cfc4, qTier === 'LOW' ? 0.0034 : qTier === 'MID' ? 0.0028 : 0.0024);
+    // স্ক্রিনশট: এক ফ্রেম render করে সাথে সাথেই canvas পড়া — preserveDrawingBuffer লাগে না (ফোন GPU-বান্ধব)
+    window.__bbxShoot = function (cb) {
+      try { renderer.render(scene, camera); canvas.toBlob(function (b) { try { cb(b); } catch (e) {} }, 'image/png'); }
+      catch (e) { try { cb(null); } catch (e2) {} }
+    };
     const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.25, 680);
 
     const hemiLight = new THREE.HemisphereLight(0xd9eef7, 0x3b2f20, 0.95);
@@ -2044,7 +2049,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
         try {
           const c = groundTex.image; if (!c || !c.getContext) return;
           const ctx = c.getContext('2d');
-          ctx.globalAlpha = 0.78;
+          ctx.globalAlpha = 0.30;
           ctx.drawImage(imgTex.image, 0, 0, c.width, c.height);
           ctx.globalAlpha = 1;
           for (let i = 0; i < 700; i++) {   // re-seed near-field speckle so close-ups don't go flat
@@ -2056,13 +2061,29 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
           imgTex.dispose();
         } catch (e) { console.warn('laterite blend failed', e); }
       }, undefined, () => console.warn('laterite.jpg অনুপস্থিত — procedural মাটি থাকছে'));
-      // --- Clouds: additive sprites (pure-black background adds nothing to the sky)
+      // --- Clouds: কালো ব্যাকগ্রাউন্ড → canvas-এ luminance থেকে alpha বানিয়ে normal blending
+      //     (additive glow-blob হতো না; নিজের সফট-এজ মেঘ হয়)
+      function keyCloud(cTex) {
+        try {
+          const src = cTex.image, w = src.width, h = src.height;
+          const c = document.createElement('canvas'); c.width = w; c.height = h;
+          const ctx = c.getContext('2d'); ctx.drawImage(src, 0, 0, w, h);
+          const d = ctx.getImageData(0, 0, w, h), a = d.data;
+          for (let i = 0; i < a.length; i += 4) {
+            const lum = 0.2126 * a[i] + 0.7152 * a[i + 1] + 0.0722 * a[i + 2];
+            a[i] = 255; a[i + 1] = 248; a[i + 2] = 233;
+            a[i + 3] = Math.pow(Math.max(0, (lum - 12) / 243), 1.3) * 255;
+          }
+          ctx.putImageData(d, 0, 0);
+          const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding; return tex;
+        } catch (e) { console.warn('cloud key failed', e); return null; }
+      }
       aiLoader.load('assets/tex/cloud1.png', (cTex) => {
         try {
-          cTex.encoding = THREE.sRGBEncoding;
-          const spots = [ [0.6, 0.34, 210], [2.4, 0.42, 175], [3.6, 0.30, 235], [4.9, 0.46, 165], [5.8, 0.36, 215] ];
+          const tex = keyCloud(cTex); if (!tex) return;
+          const spots = [ [0.6, 0.34, 205], [2.4, 0.42, 170], [3.6, 0.30, 230], [4.9, 0.46, 160], [5.8, 0.36, 210] ];
           for (const [az, el, sc] of spots) {
-            const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: cTex, color: 0xfff1da, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+            const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0.92, depthWrite: false, fog: false }));
             sp.scale.set(sc, sc * 0.8, 1);
             sp.position.set(Math.cos(az) * 420 * Math.cos(el), Math.sin(el) * 420, Math.sin(az) * 420 * Math.cos(el));
             skyFollow.add(sp);
@@ -2071,10 +2092,10 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
       }, undefined, () => console.warn('cloud1.png অনুপস্থিত — আকাশ যেমন আছে তেমন'));
       aiLoader.load('assets/tex/cloud2.png', (cTex) => {
         try {
-          cTex.encoding = THREE.sRGBEncoding;
-          const spots = [ [1.3, 0.52, 250], [4.3, 0.5, 265] ];
+          const tex = keyCloud(cTex); if (!tex) return;
+          const spots = [ [1.3, 0.52, 240], [4.3, 0.5, 255] ];
           for (const [az, el, sc] of spots) {
-            const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: cTex, color: 0xffffff, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+            const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0.75, depthWrite: false, fog: false }));
             sp.scale.set(sc, sc * 0.65, 1);
             sp.position.set(Math.cos(az) * 425 * Math.cos(el), Math.sin(el) * 425, Math.sin(az) * 425 * Math.cos(el));
             skyFollow.add(sp);
