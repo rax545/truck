@@ -166,6 +166,7 @@
            style="text-shadow: 0 2px 6px rgba(0,0,0,0.85);">
         বান্দরবান এক্সপ্রেস • ISUZU D-MAX
       </div>
+      <div class="text-[8px] font-bold text-emerald-300/80 tracking-[0.18em] mt-0.5" style="text-shadow: 0 2px 6px rgba(0,0,0,0.85);">✨ AI দিয়ে তৈরি বাংলা থ্রিডি গেম</div>
     </div>
 
     <!-- First-visit Welcome Card (একবারই দেখায়) -->
@@ -937,6 +938,7 @@
           </div>
         </div>
         <div class="flex gap-2"><button id="btn-retry" class="flex-1 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-stone-950 font-bold text-sm cursor-pointer">আবার খেলো</button><button id="btn-share-result" class="flex-1 py-2.5 rounded-xl bg-sky-500/80 hover:bg-sky-400 text-white font-bold text-sm cursor-pointer">📤 শেয়ার</button></div>
+        <button id="btn-share-photo" type="button" class="w-full py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-stone-200 text-[12px] font-bold cursor-pointer mt-1">📸 গেমের ছবি শেয়ার করো</button>
         <button id="btn-end-menu" class="w-full py-2 rounded-xl bg-white/10 hover:bg-white/20 text-stone-200 font-bold text-sm cursor-pointer">মূল মেনু</button>
       </div>
     </div>
@@ -959,7 +961,7 @@ const TIERS = {
 if (IS_MOBILE) {
   TIERS.HIGH.pr = 1.0; TIERS.HIGH.aa = false; TIERS.HIGH.shadows = false; TIERS.HIGH.mist = false; TIERS.HIGH.treeStep = 16;
   TIERS.MID.pr = 0.85; TIERS.MID.treeStep = 17; TIERS.MID.mist = false;
-  TIERS.LOW.pr = 0.5;
+  TIERS.LOW.pr = 0.6;
 }
 // ============ WORLD PLACEMENTS — scaled dynamically to FINISH_Z (no 720 m hardcoded arrays) ============
 let BRIDGE_ZS = [], PUMP_Z = [], MUD_RANGES = [], SHOP_ZS = [], CHECKPOINT_ZS = [], LSCALE = 1;
@@ -1415,7 +1417,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
 
     // ==================== THREE.JS SCENE ====================
     const canvas = document.getElementById('game-canvas');
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: TIERS[qTier].aa, powerPreference: 'high-performance' });
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: TIERS[qTier].aa, powerPreference: 'high-performance', preserveDrawingBuffer: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, TIERS[qTier].pr));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.shadowMap.enabled = TIERS[qTier].shadows;
@@ -1425,7 +1427,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
     renderer.outputEncoding = THREE.sRGBEncoding;
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0xc4cfc4, 0.0024);
+    scene.fog = new THREE.FogExp2(0xc4cfc4, qTier === 'LOW' ? 0.0034 : qTier === 'MID' ? 0.0028 : 0.0024);
     const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.25, 680);
 
     const hemiLight = new THREE.HemisphereLight(0xd9eef7, 0x3b2f20, 0.95);
@@ -4687,6 +4689,7 @@ let weatherMode = 'auto', freeMode = false, ttsOn = true;
     let perfAcc = 0, perfFrames = 0, cooldown = 0, goodTime = 0, loopStartT = null;
     function applyQuality(name) {
       qTier = name; const t = TIERS[name];
+      try { if (scene && scene.fog) scene.fog.density = name === 'LOW' ? 0.0034 : name === 'MID' ? 0.0028 : 0.0024; } catch (e) {}
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, t.pr));
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.shadowMap.enabled = t.shadows;
